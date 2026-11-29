@@ -1,0 +1,55 @@
+name: Lean verification
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lean-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+
+jobs:
+  build:
+    name: Build library, Challenge, Solution, and verify axioms
+    runs-on: ubuntu-latest
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /usr/local/share/powershell /usr/local/share/chromium || true
+          df -h /
+
+      - uses: actions/checkout@v4
+
+      - uses: leanprover/lean-action@v1
+        with:
+          build: "true"
+
+      - name: Build Challenge and Solution modules
+        run: lake build Challenge Solution
+
+      - name: Verify zero custom axioms and zero sorries in Solution
+        run: |
+          lake env lean VerifyAxioms.lean > axioms.txt
+          cat axioms.txt
+          if grep -q "sorryAx" axioms.txt; then
+            echo "ERROR: sorryAx detected in verified theorems!"
+            exit 1
+          fi
+          python3 -c '
+          import re, sys
+          txt = open("axioms.txt").read()
+          blocks = re.findall(r"'\''([^'\'']+)'\'' depends on axioms: \[([^\]]+)\]", txt)
+          assert len(blocks) >= 38, f"Expected >=38 audited theorems, got {len(blocks)}"
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          for name, axs in blocks:
+              found = {a.strip() for a in axs.split(",") if a.strip()}
+              if not found.issubset(allowed):
+                  print(f"FAIL: {name} uses disallowed axioms {found - allowed}")
+                  sys.exit(1)
+          print(f"OK: all {len(blocks)} audited theorems depend strictly on {sorted(allowed)}")
+          '

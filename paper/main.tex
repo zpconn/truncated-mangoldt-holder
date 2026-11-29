@@ -1,0 +1,1529 @@
+\pdfoutput=1
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage[textheight=8.85in,textwidth=6.75in]{geometry}
+\usepackage{xcolor}
+\definecolor{leanlink}{RGB}{24,78,136}
+\definecolor{leantag}{RGB}{85,95,110}
+\usepackage{microtype}
+\DeclareMicrotypeSet*[expansion]{t1text}{encoding = T1}
+\UseMicrotypeSet[expansion]{t1text}
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=black,
+  urlcolor=leanlink,
+  pdftitle={Quantitative Holder regularity and rough localization for shifted correlations of truncated von Mangoldt functions},
+  pdfauthor={Zach Conn},
+  pdfsubject={Truncated von Mangoldt functions, shifted correlations, Holder regularity, Selberg sieve, Plancherel method},
+  pdfkeywords={truncated von Mangoldt function, shifted correlations, Holder continuity, rough localization, Selberg sieve, Plancherel identity, prime cosine bound, Lean 4}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\Ree}{\operatorname{Re}}
+\newcommand{\Imm}{\operatorname{Im}}
+
+%% Clickable Lean 4 source links (file + exact GitHub line ranges)
+\newcommand{\leanrepo}{https://github.com/zpconn/truncated-mangoldt-holder/blob/main}
+\newcommand{\leandir}[1]{\href{https://github.com/zpconn/truncated-mangoldt-holder/tree/main/#1}{\texttt{#1/}}}
+\newcommand{\leanfile}[1]{\href{\leanrepo/#1}{\texttt{#1}}}
+\newcommand{\leanmod}[2]{\href{\leanrepo/#1}{\texttt{#2}}}
+\newcommand{\leandecl}[4]{\href{\leanrepo/#1\#L#2-L#3}{\texttt{#4}}}
+\newcommand{\leanline}[3]{\href{\leanrepo/#1\#L#2}{\texttt{#3}}}
+\newcommand{\ub}{\_}
+\newcommand{\leanref}[1]{\par\smallskip{\raggedright\noindent\normalfont\footnotesize\textcolor{leantag}{\textsc{Lean~4:}} #1\par}}
+\newcommand{\leandef}[1]{\par\smallskip{\raggedright\noindent\normalfont\footnotesize\textcolor{leantag}{\textsc{Lean~4 definitions:}} #1\par}\medskip}
+\newcommand{\leanproof}[1]{\nopagebreak\vspace{-0.45\baselineskip}{\raggedright\noindent\normalfont\footnotesize\textcolor{leantag}{\textsc{Lean~4 proof:}} #1\par}\medskip}
+
+\title[Quantitative H\"older regularity for truncated von Mangoldt correlations]
+{Quantitative H\"older regularity and rough localization for shifted\\
+correlations of truncated von Mangoldt functions}
+
+\author{Zach Conn}
+\email{zpconn@gmail.com}
+\date{November 28, 2026}
+
+\subjclass[2020]{Primary 11N36; Secondary 11N37, 11N05, 42A38, 68V20}
+\keywords{Truncated von Mangoldt function, shifted correlations, H\"older regularity,
+rough localization, divisor shells, Selberg sieve, Plancherel identity, threshold bridging,
+formal verification, Lean~4}
+
+\begin{document}
+
+\begin{abstract}
+For $R \ge 1$, let $\Lambda_R(n) := \sum_{d \mid n,\, d \le R} \mu(d)\log(R/d)$ be the
+classical Selberg--Goldston--Y\i ld\i r\i m truncated von Mangoldt function, and write
+$\lambda_u(n) := \Lambda_{X^u}(n)$ for cutoff exponents $u$ in a compact interval
+$[c_1,c_2]\subset(\tfrac{1}{2},1)$.  Fix a nonzero integer shift $h\neq 0$ and set
+$\gamma_0 := \tfrac{3}{2}-\sqrt{2} = 0.0857864\ldots$ and $\kappa_0 := \gamma_0/2$.
+We prove three groups of unconditional results.
+First, saving a full factor of $\log X$ over Cauchy--Schwarz, we establish the sharp
+$O_h(X)$ absolute shifted correlation bound
+$\sum_{1\le n\le X} |\lambda_t(n)\lambda_u(n+h)| \ll_{h,c_1,c_2} X$, together with
+uniform quantitative H\"older continuity in the cutoff exponent: for every
+$0 < \rho < \gamma_0$,
+$\sum_{1\le n\le X} |\lambda_t(n)-\lambda_s(n)|\,|\lambda_u(n+h)|
+\ll_{h,c_1,c_2,\rho} X\bigl((\log X)^{-1} + |t-s|\bigr)^\rho$,
+and simultaneously
+$\sum_{1\le n\le X} |(\lambda_t-\lambda_s)(n)(\lambda_v-\lambda_u)(n+h)|
+\ll_{h,c_1,c_2,\rho} X\bigl(((\log X)^{-1}+|t-s|)((\log X)^{-1}+|v-u|)\bigr)^\rho$.
+Second, both for $\lambda_t$ and for the piecewise-affine three-cutoff divisor shells
+$B_{a,b,t}(n) := \lambda_t(n) - \tfrac{t-a}{b-a}\lambda_b(n) + \tfrac{t-b}{b-a}\lambda_a(n)$,
+we prove quantitative localization to $X^\eps$-rough squarefree pairs $(n,n+h)$: the
+normalized correlation over pairs with a prime factor $\le X^\eps$ is bounded by
+$O_h((\eps/\delta)^{\kappa_0})$ uniformly for $0 < \eps \le \delta := \min(c_1-\tfrac{1}{2},1-c_2)/2000$,
+while the normalized correlation over non-squarefree pairs vanishes uniformly as $X\to\infty$.
+Third, for the diagonal discrepancy
+$D_X(t) := X^{-1}\sum_{1\le n\le X}\lambda_t(n)\lambda_t(n+h) - c$, we establish an
+automatic threshold-bridging principle from either side: if $t_0\in(\tfrac{1}{2},1)$ and
+$D_X(s)\to 0$ for every fixed $s\in(\tfrac{1}{2},t_0)$, then $D_X(t_X)\to 0$ for
+\emph{every} sequence $t_X\to t_0$ (whether approaching $t_0$ from below, from above, or
+oscillating), with quantitative modulus $\sup_{|t-t_0|\le d}|D_X(t)| \ll_\rho d^\rho$,
+and a mixed-rectangle cross-reduction with error $O_\rho(((\log X)^{-1}+|t-s|)^{2\rho})$.
+The proof combines a grouped-prime hinge-kernel decomposition, weighted Plancherel
+bounds tilted by $\sqrt{2}^{\pm\omega(A)}$ against a uniform prime cosine lower bound
+from the de la Vall\'ee Poussin zero-free region, Rankin-trick exceptional-core control,
+and a self-contained two-form Selberg upper sieve.  Every theorem, proposition, lemma,
+and corollary in this paper is completely formalized and machine-checked in Lean~4 using
+Mathlib and \texttt{PrimeNumberTheoremAnd}, with zero \texttt{sorry} placeholders and
+relying solely on Lean's three standard foundational axioms.
+\end{abstract}
+
+\maketitle
+
+%% ============================================================================
+\section{Introduction and Main Results}\label{sec:intro}
+%% ============================================================================
+
+\subsection{Background and motivation}
+
+The truncated von Mangoldt function
+\begin{equation}\label{eq:trunc-lambda}
+  \Lambda_R(n) := \sum_{\substack{d \mid n \\ d \le R}} \mu(d)\log\!\left(\frac{R}{d}\right)
+  \qquad (R \ge 1,\; n \in \N)
+\end{equation}
+is a fundamental sieve approximation to the von Mangoldt function $\Lambda(n)$ in the
+study of prime gaps and shifted correlations~\cite{GoldstonPintzYildirim2009,Maynard2015,Selberg1947}.
+Writing $\lambda_u(n) := \Lambda_{X^u}(n)$ for a truncation exponent $u\in(0,1)$, the
+classical shifted correlation sum
+\[
+  M_X(t,u) := \frac{1}{X}\sum_{n=1}^X \lambda_t(n)\,\lambda_u(n+h)
+  \qquad (h \in \Z\setminus\{0\})
+\]
+is known to converge to the Hardy--Littlewood singular series $\mathfrak S(h)$ when
+$t + u < 1$ (in particular along the diagonal $t = u < \tfrac{1}{2}$), by elementary
+divisor-sum switching and the Bombieri--Vinogradov / level-of-distribution theory
+\cite{BombieriFriedlanderIwaniec1986,FriedlanderIwaniec2010}.  By contrast, as soon as the
+cutoff exponent enters the supercritical regime $(\tfrac{1}{2},1)$---the exact region
+relevant to the parity barrier and twin-prime sieve obstructions---the divisor sum
+defining $\lambda_u(n)$ no longer stays below $X^{1/2}$, and even controlling the
+\emph{absolute} shifted correlation sum $\sum_{n\le X} |\lambda_t(n)\lambda_u(n+h)|$
+becomes nontrivial.
+
+A naive application of Cauchy--Schwarz together with the standard $L^2$-moment bound
+$\sum_{n\le X}\Lambda_R(n)^2 \sim X\log R$~\cite{GoldstonPintzYildirim2009} yields only
+$\sum_{n\le X} |\lambda_t(n)\lambda_u(n+h)| \ll X\log X$, losing a full factor of
+$\log X$ relative to the true order $X$.  On the other hand, if one attempts to exploit
+cancellation across the two smallest prime divisors of $n$ directly by pointwise
+differencing, the $L^1$ norm of the resulting divisor sums incurs a $(\log\log X)^2$
+loss.  A second difficulty concerns threshold asymptotics: if a delicate analytic method
+establishes $M_X(s,s) \to c$ for every fixed exponent $s$ strictly below a barrier
+$t_0 \in (\tfrac{1}{2},1)$, there is no obvious elementary reason why the limit should
+persist at $R = X^{t_0 + o(1)}$, especially when $t_X$ approaches $t_0$ from \emph{above}.
+
+In this paper we resolve all three issues unconditionally and uniformly on every compact
+subinterval $[c_1,c_2]\subset(\tfrac{1}{2},1)$.  The key mechanism is a harmonic-analytic
+and sieve-theoretic majorant framework with four interlocking ingredients:
+\begin{enumerate}
+\item \textbf{Grouped-prime hinge kernels.}  Factoring each bulk integer as $n = P v$
+with $P$ powerful and $v$ squarefree, and isolating the two smallest prime factors
+$p < q$ of $v$ below $z = X^\delta$ together with the intermediate smooth core
+$A \mid v$ supported on primes in $(q, \exp(V_q)]$, we rewrite $\lambda_t(n)$ and its
+cutoff difference $\lambda_t(n) - \lambda_s(n)$ in terms of compactly supported piecewise-linear
+\emph{hinge kernels}
+\[
+  F_m(u) := \sum_{d \mid m} \mu(d)\,(u - \log d)_+
+  \qquad\text{and}\qquad
+  F_{m,H}(u) := F_m(u + H) - F_m(u)
+\]
+whose Fourier transforms factor cleanly as Euler products
+$\widehat{F_m}(\xi) = -(2\pi\xi)^{-2}\prod_{r\mid m}(1 - r^{-2\pi i\xi})$ (for $\omega(m)\ge 2$).
+\item \textbf{Weighted Plancherel at $\kappa = \sqrt{2}$ and a uniform prime cosine bound.}
+Applying Cauchy--Schwarz over the intermediate squarefree core $A$ with the tilted weight
+$\kappa^{\pm\omega(A)}$ balances the support factor
+$\sum_A \frac{s(A)\kappa^{\omega(A)}}{A}\log(pqA) \ll_\kappa (\log q)(\log Z/\log q)^{\kappa+1}$
+against the Plancherel $L^2$ mean
+$\sum_A \frac{s(A)\kappa^{-\omega(A)}}{A}(\|F_{pqA}\|_2^2 + \|F'_{pqA}\|_2^2)
+\ll_\kappa (\log p)^2(\log q)(\log Z/\log q)^{2/\kappa}$,
+which is bounded via the uniform prime cosine estimate
+$\sum_{q < r \le Z} \frac{\cos(\tau\log r)}{r} \ge -C(1 + \log(1 + \log(2 + |\tau|)))$
+derived from the classical de la Vall\'ee Poussin zero-free region (strong Prime Number
+Theorem).  Optimizing $\tfrac{1}{2}(\kappa + 2/\kappa)$ at $\kappa = \sqrt{2}$ gives the
+sharp growth exponent $\tfrac{1}{2} + \sqrt{2} < 2$, leaving a positive logarithmic
+saving
+\[
+  \gamma_0 := 2 - \Bigl(\tfrac{1}{2} + \sqrt{2}\Bigr) = \frac{3}{2} - \sqrt{2}
+  = 0.0857864\ldots > 0.
+\]
+\item \textbf{Scale-adapted core splitting and Rankin's trick.}  Choosing the adaptive
+core ceiling $V_q = (\log q)^\alpha Z_{\mathrm{val}}^{1-\alpha}$ (with
+$Z_{\mathrm{val}} = \delta\log X$) balances the good-core Plancherel contribution
+$(\log q)^{-1}(\log q / Z_{\mathrm{val}})^{(1-\alpha)\gamma_0}$ against the bad-core
+large-$A$ contribution, which is controlled by Rankin's trick with exponential decay
+$\exp(-100 (Z_{\mathrm{val}}/\log q)^\alpha)$.  Summing over prime pairs $p < q \le z$
+converts the difference gain $(1 + H)$ into any H\"older exponent $\rho < \gamma_0$ and
+the small-prime restriction $p \le X^\eps$ into the quantitative localization exponent
+$\kappa_0 = \gamma_0/2$.
+\item \textbf{Self-contained two-form Selberg upper sieve.}  Each endpoint upper bound
+is packaged as a finite list of divisibility-and-roughness \emph{sieve labels}
+$(k, u, w)$ with $k \le X^{1/2 - \sigma/2}$ and $u \le X^\delta$.  A self-contained
+two-form Selberg upper sieve turns any pair of bulk endpoint majorants $(L_1, L_2)$ into
+a bilinear shifted correlation bound $128|h|s(2|h|) X\,\cM(L_1)\,\cM(L_2)$ with zero
+additional logarithmic loss.
+\end{enumerate}
+
+\subsection{Definitions and main statements}
+
+Throughout the paper, $\mu$ denotes the M\"obius function, $\varphi$ denotes Euler's
+totient function, $\PP$ denotes the set of prime numbers, and for $n\in\N$ and $h\in\Z$
+we use the natural-number truncation $(n+h)_+ := \max(n+h, 0)$ (in Lean~4,
+\texttt{Int.toNat (n + h)}, which agrees identically with $n+h$ whenever $n > |h|$
+and satisfies $\Lambda_R(0) = 0$).
+
+For $X\in\N$, $u\in\R$, and $n\in\N$, define the exponentially parameterized truncated
+von Mangoldt function
+\begin{equation}\label{eq:lambda-exp}
+  \lambda_u(n) = \lambda_{X,u}(n) := \Lambda_{X^u}(n)
+  = \sum_{\substack{d \mid n \\ d \le X^u}} \mu(d)\log\!\left(\frac{X^u}{d}\right).
+\end{equation}
+Given anchor exponents $a < b$ and $t\in\R$, define the piecewise-affine three-cutoff
+\emph{divisor shell}
+\begin{equation}\label{eq:shellB}
+  B_{a,b,t}(n) = B_{X,a,b,t}(n) :=
+  \lambda_t(n) - \frac{t - a}{b - a}\,\lambda_b(n) + \frac{t - b}{b - a}\,\lambda_a(n).
+\end{equation}
+(Notice that $B_{a,b,t}(n)$ vanishes identically on every prime $n > X^{\max(a,b,t)}$
+and isolates the bilinear contribution of intermediate divisors.)
+We fix the critical exponents
+\begin{equation}\label{eq:gamma-kappa}
+  \gamma_0 := \frac{3}{2} - \sqrt{2},
+  \qquad
+  \kappa_0 := \frac{\gamma_0}{2} = \frac{3/2 - \sqrt{2}}{2}.
+\end{equation}
+We also write $s(k) := (k/\varphi(k))^2$ for $k\ge 1$ (with $s(0)=0$), $\rad(n) := \prod_{p\mid n} p$,
+and say that a positive integer $P$ is \emph{powerful} if $p^2\mid P$ for every prime
+$p\mid P$.  Every $n\ge 1$ factors uniquely as $n = P(n)\,v(n)$ with $P(n)$ powerful,
+$v(n)$ squarefree, and $\gcd(P(n),v(n))=1$.  For $y\in\R$ and $m\in\N$, we say that $m$
+is \emph{$y$-rough} (written $P^-(m) > y$) if every prime divisor $p\mid m$ satisfies
+$p > y$ (in particular $1$ is vacuously $y$-rough).
+\leandef{\leanmod{TruncatedMangoldtHolder/Defs.lean}{Defs.lean}:
+\leandecl{TruncatedMangoldtHolder/Defs.lean}{26}{27}{truncLambda},
+\leandecl{TruncatedMangoldtHolder/Defs.lean}{30}{31}{lambdaExp},
+\leandecl{TruncatedMangoldtHolder/Defs.lean}{35}{37}{shellB},
+\leandecl{TruncatedMangoldtHolder/Defs.lean}{40}{40}{gammaZero},
+\leandecl{TruncatedMangoldtHolder/Defs.lean}{43}{43}{kappaZero},
+\leandecl{TruncatedMangoldtHolder/Defs.lean}{46}{47}{sWeight},
+\leandecl{TruncatedMangoldtHolder/Defs.lean}{50}{51}{rad},
+\leandecl{TruncatedMangoldtHolder/Defs.lean}{54}{55}{IsPowerful},
+\leandecl{TruncatedMangoldtHolder/Defs.lean}{58}{59}{powerfulPart},
+\leandecl{TruncatedMangoldtHolder/Defs.lean}{62}{63}{squarefreePart},
+\leandecl{TruncatedMangoldtHolder/Defs.lean}{67}{68}{IsRough},
+\leandecl{TruncatedMangoldtHolder/Defs.lean}{71}{72}{HasSmallPrime}.}
+
+\begin{theorem}[$O_h(X)$ absolute correlation and quantitative H\"older continuity]\label{thm:main-holder}
+Let $\tfrac{1}{2} < c_1 \le c_2 < 1$, let $h\in\Z\setminus\{0\}$ be a fixed nonzero
+shift, and let $0 < \rho < \gamma_0 = \tfrac{3}{2} - \sqrt{2}$.
+\begin{enumerate}
+\item[(a)] \textbf{$O_h(X)$ absolute shifted correlation.}
+There exists $C = C(h, c_1, c_2) > 0$ such that for all integers $X \ge 2$ and all
+$t, u \in [c_1, c_2]$,
+\begin{equation}\label{eq:thm1-abs}
+  \sum_{n=1}^X \bigl|\lambda_t(n)\,\lambda_u\bigl((n+h)_+\bigr)\bigr| \le C\,X.
+\end{equation}
+\item[(b)] \textbf{Single-shift quantitative H\"older continuity.}
+There exists $C = C(h, c_1, c_2, \rho) > 0$ such that for all integers $X \ge 2$ and all
+$s, t, u, v \in [c_1, c_2]$,
+\begin{align}
+  \sum_{n=1}^X \bigl|\lambda_t(n) - \lambda_s(n)\bigr|\,\bigl|\lambda_u\bigl((n+h)_+\bigr)\bigr|
+    &\le C\,X\,\bigl((\log X)^{-1} + |t - s|\bigr)^\rho, \label{eq:thm1-single-left} \\
+  \sum_{n=1}^X \bigl|\lambda_t(n)\bigr|\,\bigl|\lambda_v\bigl((n+h)_+\bigr) - \lambda_u\bigl((n+h)_+\bigr)\bigr|
+    &\le C\,X\,\bigl((\log X)^{-1} + |v - u|\bigr)^\rho. \label{eq:thm1-single-right}
+\end{align}
+\item[(c)] \textbf{Simultaneous double-shift H\"older continuity.}
+There exists a constant $C = C(h, c_1, c_2, \rho) > 0$ such that for all integers $X \ge 2$ and all
+$s, t, u, v \in [c_1, c_2]$,
+\begin{multline}\label{eq:thm1-double}
+  \sum_{n=1}^X \bigl|\bigl(\lambda_t(n)-\lambda_s(n)\bigr)\,
+    \bigl(\lambda_v\bigl((n+h)_+\bigr)-\lambda_u\bigl((n+h)_+\bigr)\bigr)\bigr| \\
+  \le C\,X\,\Bigl(\bigl((\log X)^{-1} + |t - s|\bigr)
+    \bigl((\log X)^{-1} + |v - u|\bigr)\Bigr)^\rho.
+\end{multline}
+\end{enumerate}
+\leanref{\leanmod{TruncatedMangoldtHolder/Main.lean}{Main.lean}:
+(a) \leandecl{TruncatedMangoldtHolder/Main.lean}{198}{202}{abs\ub twin\ub correlation\ub bound},
+(b) \leandecl{TruncatedMangoldtHolder/Main.lean}{252}{258}{holder\ub single\ub shift\ub bound},
+\leandecl{TruncatedMangoldtHolder/Main.lean}{378}{384}{holder\ub single\ub shift\ub right\ub bound},
+(c) \leandecl{TruncatedMangoldtHolder/Main.lean}{506}{514}{holder\ub double\ub shift\ub bound};
+Mathlib-only certificate in \leandecl{Challenge/Basic.lean}{31}{68}{Challenge/Basic.lean}
+and proof in \leandecl{Solution/Basic.lean}{17}{51}{Solution/Basic.lean}.}
+\end{theorem}
+
+\begin{theorem}[Quantitative $X^\eps$-rough and squarefree localization]\label{thm:rough-sqfree}
+Let $\tfrac{1}{2} < c_1 \le a < b \le c_2 < 1$, let $h\in\Z\setminus\{0\}$, and set
+\[
+  \delta := \frac{\min(c_1 - \tfrac{1}{2},\, 1 - c_2)}{2000} > 0,
+  \qquad
+  \kappa_0 := \frac{\gamma_0}{2} = \frac{3/2 - \sqrt{2}}{2}.
+\]
+Let $f_t$ denote either $\lambda_t$ or the divisor shell $B_{a,b,t}$.  Then:
+\begin{enumerate}
+\item[(a)] \textbf{$O_h(X)$ absolute correlation.}
+There exists $C > 0$ such that for all $X\ge 2$ and $t,u\in[c_1,c_2]$,
+\begin{equation}\label{eq:thm2-abs}
+  \sum_{n=1}^X \bigl|f_t(n)\,f_u\bigl((n+h)_+\bigr)\bigr| \le C\,X.
+\end{equation}
+\item[(b)] \textbf{Quantitative $X^\eps$-rough localization.}
+There exists $C > 0$ such that for every $0 < \eps \le \delta$, there exists
+$X_0(\eps)\in\N$ such that for all $X \ge X_0(\eps)$ and all $t,u\in[c_1,c_2]$,
+\begin{equation}\label{eq:thm2-rough}
+  \frac{1}{X}
+  \sum_{\substack{1 \le n \le X \\ P^-(n) \le X^\eps \text{ or } P^-((n+h)_+) \le X^\eps}}
+    \bigl|f_t(n)\,f_u\bigl((n+h)_+\bigr)\bigr|
+  \le C\left(\frac{\eps}{\delta}\right)^{\kappa_0}.
+\end{equation}
+\item[(c)] \textbf{Uniform vanishing on non-squarefree pairs.}
+For every $\eta > 0$, there exists $X_0(\eta)\in\N$ such that for all $X \ge X_0(\eta)$
+and all $t,u\in[c_1,c_2]$,
+\begin{equation}\label{eq:thm2-nonsq}
+  \frac{1}{X}
+  \sum_{\substack{1 \le n \le X \\ n \text{ or } (n+h)_+ \text{ not squarefree}}}
+    \bigl|f_t(n)\,f_u\bigl((n+h)_+\bigr)\bigr|
+  \le \eta.
+\end{equation}
+\end{enumerate}
+\leanref{\leanmod{TruncatedMangoldtHolder/Main.lean}{Main.lean}:
+for $\lambda_t$, \leandecl{TruncatedMangoldtHolder/Main.lean}{1180}{1188}{lambdaExp\ub rough\ub localization}
+and \leandecl{TruncatedMangoldtHolder/Main.lean}{885}{891}{lambdaExp\ub nonsquarefree\ub vanishing};
+for $B_{a,b,t}$, \leandecl{TruncatedMangoldtHolder/Main.lean}{1372}{1376}{shell\ub abs\ub correlation\ub bound},
+\leandecl{TruncatedMangoldtHolder/Main.lean}{1391}{1399}{shell\ub rough\ub localization},
+and \leandecl{TruncatedMangoldtHolder/Main.lean}{1428}{1434}{shell\ub nonsquarefree\ub vanishing};
+Mathlib-only certificate in \leandecl{Challenge/Basic.lean}{69}{121}{Challenge/Basic.lean}
+and proof in \leandecl{Solution/Basic.lean}{54}{117}{Solution/Basic.lean}.}
+\end{theorem}
+
+For any $h\in\Z\setminus\{0\}$ and any target constant $c\in\R$ (for instance the
+Hardy--Littlewood singular series $c = \mathfrak S(h)$), define the normalized
+two-parameter shifted correlation and diagonal discrepancy
+\begin{equation}\label{eq:M-D-def}
+  M_X(t,u) := \frac{1}{X}\sum_{n=1}^X \lambda_t(n)\,\lambda_u\bigl((n+h)_+\bigr),
+  \qquad
+  D_X(t) := M_X(t,t) - c.
+\end{equation}
+\leandef{\leanmod{TruncatedMangoldtHolder/Main.lean}{Main.lean}:
+\leandecl{TruncatedMangoldtHolder/Main.lean}{1463}{1467}{mixedCorrelation},
+\leandecl{TruncatedMangoldtHolder/Main.lean}{1468}{1473}{discrepancy}.}
+
+\begin{theorem}[Cutoff regularity, threshold bridging from either side, and $2\rho$ mixed-rectangle reduction]\label{thm:threshold-bridge}
+Let $\tfrac{1}{2} < c_1 \le c_2 < 1$, $h\in\Z\setminus\{0\}$, $c\in\R$, and
+$0 < \rho < \gamma_0 = \tfrac{3}{2}-\sqrt{2}$.
+\begin{enumerate}
+\item[(1)] \textbf{Uniform H\"older regularity of the diagonal discrepancy.}
+There exists $C > 0$ such that for all $X \ge 2$ and all $s, t \in [c_1, c_2]$,
+\begin{equation}\label{eq:thm3-holder}
+  \bigl|D_X(t) - D_X(s)\bigr| \le C\,\bigl((\log X)^{-1} + |t - s|\bigr)^\rho.
+\end{equation}
+\item[(2)] \textbf{Threshold bridging from either side.}
+\begin{itemize}
+\item[(2a)] If $t_0\in(c_1,c_2)$ and $D_X(s)\to 0$ as $X\to\infty$ for every fixed
+$s\in[c_1,t_0)$, then there exists $C > 0$ such that for every
+$0 < d \le \min(t_0 - c_1,\, c_2 - t_0)$, for all sufficiently large $X$,
+\begin{equation}\label{eq:thm3-bridge-quant}
+  \sup_{|t - t_0| \le d} \bigl|D_X(t)\bigr| \le C\,d^\rho.
+\end{equation}
+\item[(2b)] In particular, if $t_0\in(\tfrac{1}{2},1)$ and $D_X(s)\to 0$ as $X\to\infty$
+for every fixed $s\in(\tfrac{1}{2},t_0)$, then for \emph{every} sequence
+$(t_X)_{X\ge 1}$ of real numbers with $t_X \to t_0$ (whether approaching $t_0$ from
+below, from above, or oscillating),
+\begin{equation}\label{eq:thm3-bridge-seq}
+  \lim_{X\to\infty} D_X(t_X) = 0.
+\end{equation}
+\end{itemize}
+\item[(3)] \textbf{Mixed-rectangle second-difference bound and $d^{2\rho}$ diagonal reduction.}
+There exists $C > 0$ such that for all $X\ge 2$ and all $s,t,u,v\in[c_1,c_2]$,
+\begin{equation}\label{eq:thm3-rect}
+  \bigl|\bigl(M_X(t,v) - M_X(s,v)\bigr) - \bigl(M_X(t,u) - M_X(s,u)\bigr)\bigr|
+  \le C\,\Bigl(\bigl((\log X)^{-1}+|t-s|\bigr)\bigl((\log X)^{-1}+|v-u|\bigr)\Bigr)^\rho,
+\end{equation}
+and consequently for all $X\ge 2$ and all $s,t\in[c_1,c_2]$,
+\begin{equation}\label{eq:thm3-cross}
+  \bigl|D_X(t) - \bigl((M_X(t,s)-c) + (M_X(s,t)-c) - D_X(s)\bigr)\bigr|
+  \le C\,\bigl((\log X)^{-1} + |t - s|\bigr)^{2\rho}.
+\end{equation}
+\end{enumerate}
+\leanref{\leanmod{TruncatedMangoldtHolder/Main.lean}{Main.lean}:
+(1) \leandecl{TruncatedMangoldtHolder/Main.lean}{1474}{1480}{discrepancy\ub holder\ub bound},
+(2a) \leandecl{TruncatedMangoldtHolder/Main.lean}{1528}{1535}{threshold\ub bridge\ub uniform\ub bound},
+(2b) \leandecl{TruncatedMangoldtHolder/Main.lean}{1591}{1596}{threshold\ub bridge\ub tendsto},
+(3) \leandecl{TruncatedMangoldtHolder/Main.lean}{1637}{1644}{mixed\ub rectangle\ub holder\ub bound}
+and \leandecl{TruncatedMangoldtHolder/Main.lean}{1671}{1679}{threshold\ub bridge\ub mixed\ub rectangle\ub bound};
+Mathlib-only certificate in \leandecl{Challenge/Basic.lean}{122}{155}{Challenge/Basic.lean}
+and proof in \leandecl{Solution/Basic.lean}{120}{179}{Solution/Basic.lean}.}
+\end{theorem}
+
+\begin{remark}[Subpolynomial crossing of level-of-distribution barriers]
+Theorem~\ref{thm:threshold-bridge}(2b) applies to any strict-interior shifted correlation
+asymptotic $M_X(s,s) \to \mathfrak S(h)$ ($s < t_0$) with $t_0\in(\tfrac{1}{2},1)$,
+such as those arising from trilinear/Kloosterman dispersion estimates in the
+Bombieri--Friedlander--Iwaniec~\cite{BombieriFriedlanderIwaniec1986} and
+Heath-Brown~\cite{HeathBrown1986} framework.  Whenever $D_X(s)\to 0$ holds for every
+fixed $s\in(\tfrac{1}{2}, t_0)$, it automatically extends to $R = X^{t_0 + \omega(X)}$
+for every $\omega(X) = o(1)$, including slow approach from \emph{above} $t_0$.
+Furthermore, \eqref{eq:thm3-cross} shows that pushing a strict-interior asymptotic to
+distance $d$ beyond $t_0$ up to $O(d^{2\rho})$ reduces to bounding the two asymmetric
+cross-correlations $M_X(t,s)$ and $M_X(s,t)$ with one cutoff frozen strictly below $t_0$.
+\end{remark}
+
+Every statement above---Theorems~\ref{thm:main-holder}--\ref{thm:threshold-bridge} and
+every supporting definition, lemma, proposition, and theorem in
+Sections~\ref{sec:plancherel}--\ref{sec:bridging}---is formally verified in Lean~4
+with zero \texttt{sorry} and zero custom axioms.  Throughout this paper, every blue
+monospace identifier is a direct clickable link to the corresponding lines in the
+Lean~4 source repository; see the Appendix for the Mathlib-only formal challenge,
+complete declaration map, and verification commands.
+
+%% ============================================================================
+\section{Prime Cosine Bounds, Hinge Kernels, and Weighted Plancherel}\label{sec:plancherel}
+%% ============================================================================
+
+\subsection{Strong PNT, Mertens estimates, and the uniform prime cosine lower bound}
+
+Our analytic input is the classical Prime Number Theorem with de la Vall\'ee Poussin
+error term, imported from the verified \texttt{PrimeNumberTheoremAnd} library: there
+exist absolute constants $c > 0$ and $M \ge 1$ such that
+\begin{equation}\label{eq:strong-pnt}
+  \bigl|\psi(x) - x\bigr| \le M\,x\exp\!\bigl(-c\sqrt{\log x}\bigr)
+  \qquad (\forall\,x \ge 2),
+\end{equation}
+where $\psi(x) = \sum_{n\le x}\Lambda(n)$ is Chebyshev's function.  Applying Abel
+summation to $\psi(x)$ and removing prime powers $p^k$ ($k\ge 2$) yields quantitative
+versions of Mertens' first and second estimates, a uniform lower bound for the prime
+cosine sum $\sum_{q < p \le Z} \cos(\tau\log p)/p$, an Euler-product Fourier bound, and
+a dyadic prime-kernel summation lemma.
+
+\begin{proposition}[Uniform prime cosine, Euler-product Fourier, and dyadic prime bounds]\label{prop:prime-cosine}
+\leavevmode
+\begin{enumerate}
+\item[(a)] \textbf{Uniform prime cosine lower bound.}
+There exists an absolute constant $C > 0$ such that for all real $2 \le q \le Z$ and all
+$\tau\in\R$,
+\begin{equation}\label{eq:prime-cosine}
+  \sum_{\substack{q < p \le Z \\ p \in \PP}} \frac{\cos(\tau\log p)}{p}
+  \ge -C\,\bigl(1 + \log(1 + \log(2 + |\tau|))\bigr).
+\end{equation}
+\item[(b)] \textbf{Uniform Fourier Euler-product bound.}
+For every fixed $\eta > 0$, there exist $C_1, C_2 > 0$ such that for all real
+$2 \le q \le Z$ and all $\tau\in\R$,
+\begin{equation}\label{eq:euler-fourier}
+  \prod_{\substack{q < p \le Z \\ p \in \PP}}
+    \left(1 + \frac{s(p)\,\bigl|1 - p^{i\tau}\bigr|^2}{\eta\,p}\right)
+  \le C_1\left(\frac{\log Z}{\log q}\right)^{2/\eta}
+      \bigl(1 + \log(2 + |\tau|)\bigr)^{C_2}.
+\end{equation}
+\item[(c)] \textbf{Dyadic outer prime summation.}
+For every fixed $0 < \beta < 1$, there exists $C_\beta > 0$ such that for all real
+$Z \ge 2$ and $0 < H \le Z$,
+\begin{equation}\label{eq:dyadic-prime}
+  \sum_{\substack{2 \le q \le e^Z \\ q \in \PP}}
+    \frac{1}{q\log q}\left(\frac{\log q}{Z}\right)^\beta
+    \min\!\Bigl(\log q,\; H\bigl(1 + \max(\log(\log q / H), 0)\bigr)\Bigr)
+  \le C_\beta\left(\frac{H}{Z}\right)^\beta.
+\end{equation}
+\end{enumerate}
+\leanref{\leanmod{TruncatedMangoldtHolder/PrimeCosineBound.lean}{PrimeCosineBound.lean}:
+(a) \leandecl{TruncatedMangoldtHolder/PrimeCosineBound.lean}{951}{954}{prime\ub cosine\ub lower\ub bound},
+(b) \leandecl{TruncatedMangoldtHolder/PrimeCosineBound.lean}{1376}{1380}{euler\ub product\ub fourier\ub bound},
+(c) \leandecl{TruncatedMangoldtHolder/PrimeCosineBound.lean}{1601}{1606}{dyadic\ub prime\ub sum\ub bound}.}
+\end{proposition}
+
+\begin{proof}
+(a) From~\eqref{eq:strong-pnt}, Abel summation on the prime-power sum
+$\sum_{u < n \le v} \Lambda(n)/(n\log n)$ and the elementary tail bound
+$\sum_{p^k \le x,\, k\ge 2}\Lambda(p^k)/(p^k\log(p^k)) = O(1)$ give Mertens' interval
+estimate $\sum_{u < p \le v} 1/p = \log(\log v / \log u) + O(1)$ for $2\le u \le v$.
+Now fix $2 \le q \le Z$ and $\tau\in\R$, and set the frequency-dependent cutoff
+$v_0 := \exp\bigl(C_0(\log(3+|\tau|))^2\bigr)$ with $C_0 := \max(4, 16/c^2)$ (so
+$c\sqrt{C_0}\ge 4$).  Split the range $(q, Z]$ at $v_0$:
+\begin{itemize}
+\item On $(q, \min(Z, v_0)]$, trivially $\cos(\tau\log p) \ge -1$, so Mertens' estimate
+gives
+\[
+  \sum_{q < p \le \min(Z,v_0)} \frac{\cos(\tau\log p)}{p}
+  \ge -\sum_{2 \le p \le v_0} \frac{1}{p}
+  = -\log\log v_0 + O(1)
+  = -O\bigl(1 + \log(1 + \log(2 + |\tau|))\bigr).
+\]
+\item On $(\max(q, v_0), Z]$, write $f(t) = \cos(\tau\log t)/(t\log t)$, so
+$|f'(t)| \le (3+|\tau|)/(t^2\log t)$.  Replacing $\sum \cos(\tau\log p)/p$ by
+$\sum \Lambda(n)\cos(\tau\log n)/(n\log n)$ incurs $O(1)$ error from prime powers.
+Integrating by parts against $\psi(t) = t + E(t)$ yields a main term
+\[
+  \int_{a}^{Z} \frac{\cos(\tau\log t)}{t\log t}\,dt
+  = \int_{\log a}^{\log Z} \frac{\cos(\tau w)}{w}\,dw
+  \ge -2
+\]
+(uniformly in $\tau\in\R$ and $0 < \log a \le \log Z$, by alternating integration by
+parts on the cosine integral), while the error term is bounded via~\eqref{eq:strong-pnt}
+by
+\[
+  O\!\left((3+|\tau|)\int_{v_0}^\infty \frac{\exp(-c\sqrt{\log t})}{t\log t}\,dt\right)
+  = O\!\left((3+|\tau|)\bigl(c\sqrt{\log v_0}+1\bigr)\exp\!\bigl(-c\sqrt{\log v_0}\bigr)\right)
+  = O(1),
+\]
+because $c\sqrt{\log v_0} = c\sqrt{C_0}\log(3+|\tau|) \ge 4\log(3+|\tau|)$.
+\end{itemize}
+Combining the two ranges establishes~\eqref{eq:prime-cosine}.
+
+(b) For every prime $p$, $s(p) = (p/(p-1))^2 = 1 + (2p-1)/(p-1)^2 \le 1 + 12/p$ and
+$|1 - p^{i\tau}|^2 = 2 - 2\cos(\tau\log p) \le 4$.  Using $1 + x \le e^x$ for all $x\ge 0$,
+we obtain
+\[
+  \log\prod_{q < p \le Z}\left(1 + \frac{s(p)|1-p^{i\tau}|^2}{\eta p}\right)
+  \le \frac{2}{\eta}\sum_{q < p \le Z}\frac{1 - \cos(\tau\log p)}{p}
+      + \frac{48}{\eta}\sum_{p \ge 2}\frac{1}{p^2}.
+\]
+Applying Mertens' interval upper bound to $\sum 1/p$ and part~(a) to
+$-\sum \cos(\tau\log p)/p$ and exponentiating yields~\eqref{eq:euler-fourier}.
+
+(c) Partition the primes $2 \le q \le e^Z$ into two regions relative to $H$:
+\begin{itemize}
+\item For $\log q \le H$, decompose $\log q \in (H 2^{-(m+1)}, H 2^{-m}]$ ($m\ge 0$).
+On the $m$-th shell, $(\log q / Z)^\beta \le (H/Z)^\beta 2^{-m\beta}$, the minimum factor
+is at most $\log q$, and $\sum_{2^{-(m+1)}H < \log q \le 2^{-m}H} 1/q = \log 2 + O(1)$ by
+Mertens' estimate; summing the geometric series $\sum_{m\ge 0} 2^{-m\beta} < \infty$
+gives $O_\beta((H/Z)^\beta)$.
+\item For $H < \log q \le Z$, decompose $\log q \in (H 2^m, H 2^{m+1}]$ ($m\ge 0$).
+On the $m$-th shell we have
+$(\log q)^{-1}(\log q/Z)^\beta \le H^{\beta-1} Z^{-\beta} 2^{-m(1-\beta)}$,
+the minimum factor is at most $H(1 + (m+1)\log 2)$, and $\sum 1/q = O(1)$; summing
+the convergent series $\sum_{m\ge 0}(1+(m+1)\log 2)2^{-m(1-\beta)} < \infty$ (since
+$\beta < 1$) again gives $O_\beta((H/Z)^\beta)$.
+\end{itemize}
+\end{proof}
+\leanproof{\leanmod{TruncatedMangoldtHolder/PrimeCosineBound.lean}{PrimeCosineBound.lean}:
+\leandecl{TruncatedMangoldtHolder/PrimeCosineBound.lean}{30}{78}{strongPNT\ub explicit},
+\leandecl{TruncatedMangoldtHolder/PrimeCosineBound.lean}{487}{621}{mertens\ub first\ub upper},
+\leandecl{TruncatedMangoldtHolder/PrimeCosineBound.lean}{624}{784}{mertens\ub second\ub interval},
+\leandecl{TruncatedMangoldtHolder/PrimeCosineBound.lean}{894}{950}{integral\ub cos\ub div\ub ge\ub neg\ub two},
+\leandecl{TruncatedMangoldtHolder/PrimeCosineBound.lean}{954}{1375}{prime\ub cosine\ub lower\ub bound},
+\leandecl{TruncatedMangoldtHolder/PrimeCosineBound.lean}{1380}{1475}{euler\ub product\ub fourier\ub bound},
+and \leandecl{TruncatedMangoldtHolder/PrimeCosineBound.lean}{1606}{2032}{dyadic\ub prime\ub sum\ub bound}.}
+
+\subsection{Grouped-prime hinge kernels and exact Fourier transforms}
+
+For any positive integer $m\ge 1$, real translation $H \ge 0$, and $u\in\R$, define the
+\emph{hinge kernel}, its piecewise-constant derivative, and their $H$-translates by
+\begin{align}
+  F_m(u) &:= \sum_{d \mid m} \mu(d)\max(u - \log d,\, 0), &
+  F_m'(u) &:= \sum_{\substack{d \mid m \\ \log d \le u}} \mu(d), \label{eq:hinge-def} \\
+  F_{m,H}(u) &:= F_m(u + H) - F_m(u), &
+  F'_{m,H}(u) &:= F_m'(u + H) - F_m'(u). \label{eq:hinge-diff-def}
+\end{align}
+\leandef{\leanmod{TruncatedMangoldtHolder/HingeKernel.lean}{HingeKernel.lean}:
+\leandecl{TruncatedMangoldtHolder/HingeKernel.lean}{36}{37}{hingeKernel},
+\leandecl{TruncatedMangoldtHolder/HingeKernel.lean}{40}{41}{hingeDeriv},
+\leandecl{TruncatedMangoldtHolder/HingeKernel.lean}{44}{45}{hingeDiff},
+\leandecl{TruncatedMangoldtHolder/HingeKernel.lean}{48}{49}{hingeDiffDeriv}.}
+
+\begin{lemma}[Support, fundamental theorem of calculus, and Fourier transform of hinge kernels]\label{lem:hinge-fourier}
+Let $m\ge 1$ be squarefree and let $H \ge 0$.
+\begin{enumerate}
+\item[(a)] \textbf{Compact support and FTC.}
+If $m > 1$, then $F_m'(u) = 0$ for all $u < 0$ and all $u > \log m$; if
+$\omega(m) \ge 2$ (at least two distinct prime factors), then $F_m(u) = 0$ for all
+$u \le 0$ and all $u \ge \log m$.  Consequently $F_{m,H}$ and $F'_{m,H}$ are supported on
+$[-H, \log m]$.  Moreover, $F_m$ and $F_{m,H}$ are continuous on $\R$ with
+\[
+  F_m(y) - F_m(x) = \int_x^y F_m'(t)\,dt,
+  \qquad
+  F_{m,H}(y) - F_{m,H}(x) = \int_x^y F'_{m,H}(t)\,dt
+  \qquad (x \le y).
+\]
+\item[(b)] \textbf{Exact Fourier transforms.}
+Under the unitary normalization $\widehat{f}(\xi) := \int_\R e^{-2\pi i \xi u} f(u)\,du$,
+for every $\xi \neq 0$:
+\begin{itemize}
+\item if $m > 1$,
+\[
+  \widehat{F_m'}(\xi) = \frac{1}{2\pi i \xi}\prod_{p \mid m}\bigl(1 - p^{-2\pi i \xi}\bigr),
+  \qquad
+  \widehat{F'_{m,H}}(\xi) = \bigl(e^{2\pi i H\xi} - 1\bigr)\,\widehat{F_m'}(\xi);
+\]
+\item if $\omega(m) \ge 2$,
+\[
+  \widehat{F_m}(\xi) = -\frac{1}{(2\pi\xi)^2}\prod_{p \mid m}\bigl(1 - p^{-2\pi i \xi}\bigr),
+  \qquad
+  \widehat{F_{m,H}}(\xi) = \bigl(e^{2\pi i H\xi} - 1\bigr)\,\widehat{F_m}(\xi).
+\]
+\end{itemize}
+\item[(c)] \textbf{$L^1 \cap L^2$ Plancherel identity.}
+For every real function $f\in L^1(\R)\cap L^2(\R)$ with $\widehat{f}\in L^2(\R)$,
+$\int_\R f(u)^2\,du = \int_\R |\widehat{f}(\xi)|^2\,d\xi$.
+\end{enumerate}
+\leanref{\leanmod{TruncatedMangoldtHolder/HingeKernel.lean}{HingeKernel.lean}:
+(a) \leandecl{TruncatedMangoldtHolder/HingeKernel.lean}{184}{203}{hingeKernel\ub eq\ub zero\ub of\ub log\ub le},
+\leandecl{TruncatedMangoldtHolder/HingeKernel.lean}{205}{217}{hingeDeriv\ub eq\ub zero\ub of\ub log\ub lt},
+\leandecl{TruncatedMangoldtHolder/HingeKernel.lean}{329}{336}{hingeKernel\ub sub\ub eq\ub integral},
+\leandecl{TruncatedMangoldtHolder/HingeKernel.lean}{338}{351}{hingeDiff\ub sub\ub eq\ub integral};
+(b) \leandecl{TruncatedMangoldtHolder/HingeKernel.lean}{776}{779}{fourier\ub hingeDeriv},
+\leandecl{TruncatedMangoldtHolder/HingeKernel.lean}{903}{907}{fourier\ub hingeKernel},
+\leandecl{TruncatedMangoldtHolder/HingeKernel.lean}{1044}{1049}{fourier\ub hingeDiff},
+\leandecl{TruncatedMangoldtHolder/HingeKernel.lean}{1058}{1063}{fourier\ub hingeDiffDeriv};
+(c) \leandecl{TruncatedMangoldtHolder/HingeKernel.lean}{1078}{1081}{plancherel\ub l1\ub l2}.}
+\end{lemma}
+
+\begin{proof}
+(a) For $u \le 0$, every $d\mid m$ has $\log d \ge 0 \ge u$, so $\max(u-\log d,0)=0$ and
+$F_m(u)=0$ (and $F_m'(u)=0$ for $u<0$).  For $u \ge \log m$, every $d\mid m$ satisfies
+$\log d \le u$, so $F_m'(u) = \sum_{d\mid m}\mu(d) = 0$ (since $m > 1$) and
+$F_m(u) = u\sum_{d\mid m}\mu(d) - \sum_{d\mid m}\mu(d)\log d$.  When $m$ is squarefree
+with $\omega(m)\ge 2$, write $m = p_1 p_2 m'$; for every prime factor $r\mid m$,
+$\sum_{d\mid m}\mu(d)\log r\cdot \one_{r\mid d} = -(\log r)\sum_{e\mid (m/r)}\mu(e) = 0$
+because $m/r > 1$, so $\sum_{d\mid m}\mu(d)\log d = 0$ and hence $F_m(u) = 0$.
+The FTC identities follow termwise from $\max(y-\log d,0) - \max(x-\log d,0) = \int_x^y \one_{\log d \le t}\,dt$.
+
+(b) Because $F_m'$ is supported on $[0, \log m]$,
+\[
+  \widehat{F_m'}(\xi)
+  = \sum_{d\mid m}\mu(d)\int_{\log d}^{\log m} e^{-2\pi i\xi u}\,du
+  = \sum_{d\mid m}\mu(d)\frac{d^{-2\pi i\xi} - m^{-2\pi i\xi}}{2\pi i\xi}
+  = \frac{1}{2\pi i\xi}\prod_{p\mid m}\bigl(1 - p^{-2\pi i\xi}\bigr),
+\]
+using $\sum_{d\mid m}\mu(d) = 0$ for $m > 1$.  For $\omega(m)\ge 2$, integrating
+$\widehat{F_m}(\xi) = \int_0^{\log m} e^{-2\pi i\xi u} F_m(u)\,du$ by parts using
+$F_m(0) = F_m(\log m) = 0$ and $F_m'(u) = \frac{d}{du}F_m(u)$ gives
+$\widehat{F_m}(\xi) = \frac{1}{2\pi i\xi}\widehat{F_m'}(\xi)
+= -(2\pi\xi)^{-2}\prod_{p\mid m}(1 - p^{-2\pi i\xi})$.
+The translate formulas follow directly from the change of variables $v = u + H$.
+
+(c) For $f\in L^1(\R)\cap L^2(\R)$, the Mathlib $L^2$ Plancherel isometry
+(\texttt{Real.fourierIntegralInv\_norm\_eq}) identifies the $L^2$ norm of $f$ with the
+$L^2$ norm of its distributional Fourier transform, which agrees almost everywhere with
+the classical $L^1$ integral $\widehat{f}$.
+\end{proof}
+\leanproof{\leanmod{TruncatedMangoldtHolder/HingeKernel.lean}{HingeKernel.lean}:
+\leandecl{TruncatedMangoldtHolder/HingeKernel.lean}{779}{902}{fourier\ub hingeDeriv},
+\leandecl{TruncatedMangoldtHolder/HingeKernel.lean}{907}{1009}{fourier\ub hingeKernel},
+\leandecl{TruncatedMangoldtHolder/HingeKernel.lean}{1012}{1042}{fourier\ub translate\ub sub},
+\leandecl{TruncatedMangoldtHolder/HingeKernel.lean}{1049}{1056}{fourier\ub hingeDiff},
+\leandecl{TruncatedMangoldtHolder/HingeKernel.lean}{1063}{1077}{fourier\ub hingeDiffDeriv},
+and \leandecl{TruncatedMangoldtHolder/HingeKernel.lean}{1081}{1156}{plancherel\ub l1\ub l2}.}
+
+\subsection{Weighted Plancherel bounds tilted at \texorpdfstring{$\kappa = \sqrt{2}$}{kappa = sqrt(2)}}
+
+For a finite set of primes $S$, write $\cS(S)$ for the set of all squarefree integers
+whose prime factors lie in $S$ (in Lean~4, \texttt{squarefreeOn S}).  For primes $p < q$
+and real $Z \ge q$, write $\cS(q, Z) := \cS(\{r\in\PP : q < r \le Z\})$.  The heart of
+our entire proof is the following tilted Plancherel estimate, which is the exact source
+of the exponent $\tfrac{1}{2}+\sqrt{2}$ (and hence $\gamma_0 = \tfrac{3}{2}-\sqrt{2}$).
+
+\begin{theorem}[Tilted Plancherel mean for fixed and translated hinge kernels]\label{thm:weighted-plancherel}
+There exists an absolute constant $C > 0$ such that for all primes $p < q$ and every real
+$Z \ge q$:
+\begin{enumerate}
+\item[(a)] \textbf{Fixed-hinge mean:}
+\begin{equation}\label{eq:wp-fixed}
+  \sum_{A \in \cS(q, Z)} \frac{s(A)}{A}
+    \Bigl(\|F_{pqA}\|_{L^1(\R)} + \|F'_{pqA}\|_{L^1(\R)}\Bigr)
+  \le C\,(\log p)(\log q)\left(\frac{\log Z}{\log q}\right)^{\frac{1}{2}+\sqrt{2}}.
+\end{equation}
+\item[(b)] \textbf{Translated-difference mean:} for every real $0 \le H \le \log p$,
+\begin{equation}\label{eq:wp-diff}
+  \sum_{A \in \cS(q, Z)} \frac{s(A)}{A}
+    \Bigl(\|F_{pqA,H}\|_{L^1(\R)} + \|F'_{pqA,H}\|_{L^1(\R)}\Bigr)
+  \le C\,(1 + H)(\log q)\left(\frac{\log Z}{\log q}\right)^{\frac{1}{2}+\sqrt{2}}.
+\end{equation}
+\end{enumerate}
+\leanref{\leanmod{TruncatedMangoldtHolder/WeightedPlancherel.lean}{WeightedPlancherel.lean}:
+(a) \leandecl{TruncatedMangoldtHolder/WeightedPlancherel.lean}{1339}{1345}{weighted\ub plancherel\ub fixed},
+(b) \leandecl{TruncatedMangoldtHolder/WeightedPlancherel.lean}{1514}{1521}{weighted\ub plancherel\ub diff}.}
+\end{theorem}
+
+\begin{proof}
+Fix any tilt parameter $\kappa > 0$ (we specialize to $\kappa = \sqrt{2}$ at the end).
+For each $A\in\cS(q, Z)$, Lemma~\ref{lem:hinge-fourier}(a) implies that $F_{pqA}$ and
+$F'_{pqA}$ are supported on $[0, \log(pqA)]$ of length $\log(pqA)$, while for
+$0 \le H \le \log p$ the translates $F_{pqA,H}$ and $F'_{pqA,H}$ are supported on
+$[-H, \log(pqA)]$ of length $H + \log(pqA) \le 2\log(pqA)$.  By Cauchy--Schwarz on each
+support interval,
+\[
+  \|F_{pqA}\|_1 + \|F'_{pqA}\|_1
+  \le \sqrt{2\log(pqA)}\,\sqrt{\|F_{pqA}\|_2^2 + \|F'_{pqA}\|_2^2},
+\]
+and analogously with $2\log(pqA)$ replaced by $4\log(pqA)$ for $F_{pqA,H}, F'_{pqA,H}$.
+Inserting the tilting factors $\kappa^{\omega(A)/2}\cdot\kappa^{-\omega(A)/2} = 1$ and
+applying Cauchy--Schwarz over $A\in\cS(q, Z)$ reduces both~\eqref{eq:wp-fixed}
+and~\eqref{eq:wp-diff} to bounding two tilted sums:
+
+\medskip
+\noindent\emph{Step 1: The tilted support sum.}
+Using $\log(pqA) = \log(pq) + \sum_{r\mid A}\log r$, multiplicativity of $s(A)\kappa^{\omega(A)}/A$
+on $\cS(q,Z)$, and Mertens' estimates, we obtain
+\begin{align*}
+  \sum_{A \in \cS(q, Z)} \frac{s(A)\kappa^{\omega(A)}}{A}\log(pqA)
+  &= \left(\log(pq) + \sum_{q < r \le Z} \frac{s(r)\kappa\log r}{r + s(r)\kappa}\right)
+     \prod_{q < r \le Z}\left(1 + \frac{s(r)\kappa}{r}\right) \\
+  &\ll_\kappa (\log Z)\left(\frac{\log Z}{\log q}\right)^\kappa
+   = (\log q)\left(\frac{\log Z}{\log q}\right)^{\kappa + 1}.
+\end{align*}
+
+\medskip
+\noindent\emph{Step 2: The tilted Plancherel $L^2$ sum.}
+By Lemma~\ref{lem:hinge-fourier}(b)--(c), for each $A\in\cS(q, Z)$, setting
+$\tau = 2\pi\xi$,
+\[
+  \|F_{pqA}\|_2^2 + \|F'_{pqA}\|_2^2
+  = \int_\R \left(\frac{1}{\tau^4} + \frac{1}{\tau^2}\right)
+    \bigl|1 - p^{-i\tau}\bigr|^2 \bigl|1 - q^{-i\tau}\bigr|^2
+    \prod_{r \mid A} \bigl|1 - r^{-i\tau}\bigr|^2\,d\xi,
+\]
+and for the $H$-translate an extra factor $|e^{i H\tau} - 1|^2$ appears inside the
+integral.  Summing over $A\in\cS(q, Z)$ with weight $s(A)\kappa^{-\omega(A)}/A$ and
+interchanging the finite sum with the integral yields the Euler product
+\[
+  E_\kappa(q, Z; \tau)
+  := \prod_{q < r \le Z}\left(1 + \frac{s(r)|1 - r^{-i\tau}|^2}{\kappa r}\right)
+  \le C_1\left(\frac{\log Z}{\log q}\right)^{2/\kappa}\bigl(1 + \log(2 + |\tau|)\bigr)^{C_2}
+\]
+by Proposition~\ref{prop:prime-cosine}(b).  Now bound the remaining frequency integral
+using the elementary inequality $|1 - e^{i\theta}| \le \min(2, |\theta|)$:
+\begin{itemize}
+\item For the fixed hinge,
+$|1 - p^{-i\tau}|^2 |1 - q^{-i\tau}|^2 \le \min(4, \tau^2(\log p)^2)\min(4, \tau^2(\log q)^2)$.
+Splitting $|\tau| \le (\log q)^{-1}$, $(\log q)^{-1} < |\tau| \le (\log p)^{-1}$,
+$(\log p)^{-1} < |\tau| \le 1$, and $|\tau| > 1$ (where the polylogarithmic factor
+$(1 + \log(2 + |\tau|))^{C_2}$ is integrable against $\tau^{-2}$) gives
+\[
+  \int_\R \left(\frac{1}{\tau^4} + \frac{1}{\tau^2}\right)
+    \bigl|1 - p^{-i\tau}\bigr|^2 \bigl|1 - q^{-i\tau}\bigr|^2
+    \bigl(1 + \log(2+|\tau|)\bigr)^{C_2}\,d\xi
+  \ll_\kappa (\log p)^2 (\log q).
+\]
+\item For the $H$-translate ($0 \le H \le \log p$), we replace one factor of
+$|1 - p^{-i\tau}|^2 \le 4$ on $|\tau| \ge (1+H)^{-1}$ by $|e^{iH\tau}-1|^2 \le \min(4, H^2\tau^2)$,
+which gives $|1 - p^{-i\tau}|^2|1 - q^{-i\tau}|^2|e^{iH\tau}-1|^2 \le 4\min(4, H^2\tau^2)\min(4, \tau^2(\log q)^2)$
+and integrates to $\ll_\kappa (1+H)^2(\log q)$!
+\end{itemize}
+Hence
+\begin{align*}
+  \sum_{A \in \cS(q, Z)} \frac{s(A)\kappa^{-\omega(A)}}{A}\bigl(\|F_{pqA}\|_2^2 + \|F'_{pqA}\|_2^2\bigr)
+  &\ll_\kappa (\log p)^2(\log q)\left(\frac{\log Z}{\log q}\right)^{2/\kappa}, \\
+  \sum_{A \in \cS(q, Z)} \frac{s(A)\kappa^{-\omega(A)}}{A}\bigl(\|F_{pqA,H}\|_2^2 + \|F'_{pqA,H}\|_2^2\bigr)
+  &\ll_\kappa (1+H)^2(\log q)\left(\frac{\log Z}{\log q}\right)^{2/\kappa}.
+\end{align*}
+
+\medskip
+\noindent\emph{Step 3: Optimizing $\kappa = \sqrt{2}$.}
+Taking the geometric mean of Steps~1 and~2 gives the exponent
+\[
+  \frac{1}{2}\left(\kappa + 1 + \frac{2}{\kappa}\right)
+  = \frac{1}{2} + \frac{1}{2}\left(\kappa + \frac{2}{\kappa}\right),
+\]
+which achieves its unique minimum $\tfrac{1}{2} + \sqrt{2}$ at $\kappa = \sqrt{2}$.
+Substituting $\kappa = \sqrt{2}$ yields~\eqref{eq:wp-fixed} and~\eqref{eq:wp-diff}.
+\end{proof}
+\leanproof{\leanmod{TruncatedMangoldtHolder/WeightedPlancherel.lean}{WeightedPlancherel.lean}:
+\leandecl{TruncatedMangoldtHolder/WeightedPlancherel.lean}{84}{200}{integral\ub low\ub freq\ub bound},
+\leandecl{TruncatedMangoldtHolder/WeightedPlancherel.lean}{201}{300}{integrable\ub high\ub freq\ub tail},
+\leandecl{TruncatedMangoldtHolder/WeightedPlancherel.lean}{301}{423}{tilted\ub log\ub sum\ub bound},
+\leandecl{TruncatedMangoldtHolder/WeightedPlancherel.lean}{466}{556}{fourier\ub norm\ub sq\ub fixed\ub bound},
+\leandecl{TruncatedMangoldtHolder/WeightedPlancherel.lean}{557}{651}{fourier\ub norm\ub sq\ub diff\ub bound},
+\leandecl{TruncatedMangoldtHolder/WeightedPlancherel.lean}{701}{1039}{tilted\ub l2\ub sum\ub fixed},
+\leandecl{TruncatedMangoldtHolder/WeightedPlancherel.lean}{1040}{1338}{tilted\ub l2\ub sum\ub diff},
+\leandecl{TruncatedMangoldtHolder/WeightedPlancherel.lean}{1345}{1513}{weighted\ub plancherel\ub fixed},
+and \leandecl{TruncatedMangoldtHolder/WeightedPlancherel.lean}{1521}{1680}{weighted\ub plancherel\ub diff}.}
+
+%% ============================================================================
+\section{Self-Contained Selberg Upper Sieve and Bilinear Label Machine}\label{sec:sieve}
+%% ============================================================================
+
+To convert endpoint upper bounds into shifted correlation bounds without losing any
+logarithmic factor, we formalize a completely self-contained Selberg upper-bound
+sieve~\cite{Selberg1947,FriedlanderIwaniec2010} and package its output into a reusable
+bilinear label factorization engine.
+
+\subsection{General Selberg upper bound and one-/two-form rough counts}
+
+\begin{theorem}[Selberg upper bound and rough-number estimates]\label{thm:selberg}
+\leavevmode
+\begin{enumerate}
+\item[(a)] \textbf{Abstract Selberg upper bound.}
+Let $N, D \in \N$ with $D \ge 1$, let $P$ be a finite set of primes, and for each
+$p\in P$ let $E_p \subseteq \Z/p\Z$ be a subset of forbidden residues with
+$1 \le |E_p| < p$.  Define the multiplicative density
+$g(d) := \prod_{p\mid d} |E_p| / p$ and Selberg denominator
+$G(D) := \sum_{d \in \cS(P),\, d \le D} \prod_{p\mid d} \frac{|E_p|}{p - |E_p|}$.
+Then
+\begin{equation}\label{eq:selberg-abstract}
+  \#\bigl\{0 \le t < N : \forall\, p\in P,\; (t \bmod p) \notin E_p\bigr\}
+  \le \frac{N}{G(D)} + \sum_{\substack{d_1, d_2 \in \cS(P) \\ d_1, d_2 \le D}}
+      \prod_{p \mid \operatorname{lcm}(d_1, d_2)} |E_p|.
+\end{equation}
+\item[(b)] \textbf{One-form rough count and $s$-weighted unit-log-bin sum.}
+There exist absolute constants $C_{\mathrm{thr}}\ge 2$ and $C_{\mathrm{bin}} > 0$ such
+that for every $y \ge 1$, $u \ge 1$, and $M \ge C_{\mathrm{thr}}(\max(u,2))^{100}$,
+the number of $u$-rough integers in $[1, M]$ is at most $16\,M/\log(2u)$, and the
+$s$-weighted sum over any unit logarithmic bin $I_\ell = \{m\ge 1 : \lfloor\log m\rfloor = \ell\}$
+with $e^\ell \ge C_{\mathrm{thr}}(\max(u,2))^{100}$ satisfies
+\begin{equation}\label{eq:one-form-bin}
+  \sum_{\substack{m \in I_\ell \\ P^-(m) > u}} \frac{s(m)}{m}
+  \le \frac{C_{\mathrm{bin}}}{\log(2u)}.
+\end{equation}
+\item[(c)] \textbf{Two-form rough count.}
+There exists an absolute constant $C_{\mathrm{two}}\ge 2$ such that for any
+$h\in\Z\setminus\{0\}$, integers $1\le N_1\le N_2$ with $n+h > 0$ on $[N_1, N_2]$,
+moduli $k_1,k_2\ge 1$, and roughness cutoffs $1 \le u_1, u_2 \le z$ satisfying
+$C_{\mathrm{two}}\,k_1 k_2 (\max(z,2))^{100} \le N_2 - N_1 + 1$,
+\begin{multline}\label{eq:two-form-count}
+  \#\bigl\{n \in [N_1, N_2] : k_1\mid n,\; P^-(n/k_1) > u_1,\;
+    k_2\mid (n+h),\; P^-((n+h)/k_2) > u_2\bigr\} \\
+  \le \frac{128\,|h|\,s(2|h|)\,(N_2 - N_1 + 1)\,s(k_1)\,s(k_2)}
+           {k_1 k_2 \log(2 u_1)\log(2 u_2)}.
+\end{multline}
+\end{enumerate}
+\leanref{\leanmod{TruncatedMangoldtHolder/SelbergSieve.lean}{SelbergSieve.lean}:
+(a) \leandecl{TruncatedMangoldtHolder/SelbergSieve.lean}{316}{326}{selberg\ub upper\ub bound},
+(b) \leandecl{TruncatedMangoldtHolder/SelbergSieve.lean}{1291}{1296}{one\ub form\ub rough\ub count\ub bound},
+\leandecl{TruncatedMangoldtHolder/SelbergSieve.lean}{1359}{1364}{one\ub form\ub rough\ub s\ub sum\ub bin},
+(c) \leandecl{TruncatedMangoldtHolder/SelbergSieve.lean}{1608}{1620}{two\ub form\ub rough\ub count\ub bound}.}
+\end{theorem}
+
+\begin{proof}
+(a) Using the Chinese Remainder Theorem in $\Z/m\Z$, for every squarefree $m\in\cS(P)$
+the count of $0\le t < N$ with $(t\bmod p)\in E_p$ for all $p\mid m$ equals
+$N\prod_{p\mid m}(|E_p|/p)$ up to an error bounded by $\prod_{p\mid m}|E_p|$.
+Choosing the standard Selberg weights $\lambda_d$ minimizing the quadratic form
+$\sum_{d_1,d_2\le D}\lambda_{d_1}\lambda_{d_2} g(\operatorname{lcm}(d_1,d_2))$ subject
+to $\lambda_1 = 1$ (explicitly $\lambda_d = \frac{\mu(d)}{G(D)g(d)}\sum_{r\le D,\, d\mid r} h(r)$
+with $h(r) = \prod_{p\mid r}\frac{|E_p|}{p-|E_p|}$), M\"obius inversion on the poset of
+squarefree divisors proves both the exact main term $N/G(D)$ and the pointwise bound
+$|\lambda_d| \le 1$, yielding~\eqref{eq:selberg-abstract}.
+
+(b) Specializing part~(a) to $|E_p| \le 2$ with $D = z^{10}$ and comparing $G(D)$ to
+the full Euler product $\prod_{p\in P}(1 - |E_p|/p)^{-1}$ via Rankin's tail bound gives
+a quantitative sieve bound $\le 4N/\prod_{p\in P}(1 - |E_p|/p)^{-1}$ whenever
+$N \ge C_{\mathrm{sieve}}(\max(z,2))^{100}$.  Applying this to $E_p = \{0\}$ for
+$p\le u$ gives the one-form rough count $16M/\log(2u)$ via Mertens' product lower bound
+$\prod_{p\le u}(1-1/p)^{-1} \ge \tfrac{1}{4}\log(2u)$.  Expanding
+$s(m) = \sum_{d\mid m} c(d)$ with $c(d) = \prod_{p\mid d}((2p-1)/(p-1)^2)$ and summing
+the one-form rough count over $d$ gives~\eqref{eq:one-form-bin}.
+
+(c) If the solution set in~\eqref{eq:two-form-count} is empty, the bound is trivial.
+Otherwise let $n_0$ be its smallest element, set $L := \operatorname{lcm}(k_1, k_2)$, and
+note that $g := \gcd(k_1,k_2) \mid h$, so $L = k_1 k_2 / g \ge k_1 k_2 / |h|$.  Every
+solution has the form $n = n_0 + L t$ with $0 \le t < V := \lfloor(N_2-N_1)/L\rfloor + 1$.
+For each prime $p \le z$ not dividing $B := 2|h|k_1 k_2$, the condition $p\nmid (n/k_1)$
+(when $p\le u_1$) forbids one residue class $a_1(p)\in\Z/p\Z$ for $t$, and
+$p\nmid ((n+h)/k_2)$ (when $p\le u_2$) forbids a distinct residue class $a_2(p)\neq a_1(p)$
+(since $p\nmid h$).  The quantitative Selberg sieve yields
+$\# \le 4 V / \prod_{p\in P}(1 - |E_p|/p)^{-1}$.  Using
+$(1-2/p)^{-1} \ge (1-1/p)^{-2}$ and reinserting the excluded primes dividing $B$
+introduces a factor bounded by $\prod_{p\mid B}(1-1/p)^{-2} = s(B) \le s(2|h|)s(k_1)s(k_2)$,
+producing~\eqref{eq:two-form-count}.
+\end{proof}
+\leanproof{\leanmod{TruncatedMangoldtHolder/SelbergSieve.lean}{SelbergSieve.lean}:
+\leandecl{TruncatedMangoldtHolder/SelbergSieve.lean}{146}{237}{card\ub zmod\ub crt\ub filter},
+\leandecl{TruncatedMangoldtHolder/SelbergSieve.lean}{240}{271}{card\ub filter\ub crt\ub sub\ub main\ub le},
+\leandecl{TruncatedMangoldtHolder/SelbergSieve.lean}{326}{892}{selberg\ub upper\ub bound},
+\leandecl{TruncatedMangoldtHolder/SelbergSieve.lean}{941}{1290}{selberg\ub quantitative\ub bound},
+\leandecl{TruncatedMangoldtHolder/SelbergSieve.lean}{1296}{1358}{one\ub form\ub rough\ub count\ub bound},
+\leandecl{TruncatedMangoldtHolder/SelbergSieve.lean}{1364}{1607}{one\ub form\ub rough\ub s\ub sum\ub bin},
+and \leandecl{TruncatedMangoldtHolder/SelbergSieve.lean}{1620}{2013}{two\ub form\ub rough\ub count\ub bound};
+arithmetic weights in \leanmod{TruncatedMangoldtHolder/ArithTools.lean}{ArithTools.lean}:
+\leandecl{TruncatedMangoldtHolder/ArithTools.lean}{510}{547}{sWeight\ub eq\ub sum\ub cWeight},
+\leandecl{TruncatedMangoldtHolder/ArithTools.lean}{1574}{1584}{log\ub two\ub mul\ub le\ub four\ub prod\ub inv\ub one\ub sub\ub prime}.}
+
+\subsection{Sieve labels and the bilinear endpoint correlation engine}
+
+\begin{definition}[Sieve labels, label mass, and majorization]\label{def:sieve-label}
+A \emph{sieve label} is a triple $\ell = (k, u, w)$ with $k\in\N_{\ge 1}$, $u\ge 1$, and
+$w\ge 0$.  Given a finite list $\cL$ of sieve labels, its \emph{sieve mass} and
+\emph{evaluation function} are
+\[
+  \cM(\cL) := \sum_{(k,u,w)\in\cL} \frac{w\,s(k)}{k\log(2u)},
+  \qquad
+  E_{\cL}(n) := \sum_{(k,u,w)\in\cL} w\,\one_{k\mid n \text{ and } P^-(n/k) > u}.
+\]
+We say that $\cL$ \emph{majorizes} a function $W\colon\N\to\R$ on a finite set
+$S\subset\N$ if $W(n) \le E_{\cL}(n)$ for all $n\in S$.
+\leanref{\leanmod{TruncatedMangoldtHolder/SelbergSieve.lean}{SelbergSieve.lean}:
+\leandecl{TruncatedMangoldtHolder/SelbergSieve.lean}{2014}{2020}{SieveLabel},
+\leandecl{TruncatedMangoldtHolder/SelbergSieve.lean}{2023}{2024}{labelMass},
+\leandecl{TruncatedMangoldtHolder/SelbergSieve.lean}{2041}{2042}{MajorizesOn};
+\leanmod{TruncatedMangoldtHolder/EndpointMajorants.lean}{EndpointMajorants.lean}:
+\leandecl{TruncatedMangoldtHolder/EndpointMajorants.lean}{37}{38}{evalLabels}.}
+\end{definition}
+
+Fix $[c_1,c_2]\subset(\tfrac{1}{2},1)$ and set $\sigma := \min(c_1-\tfrac{1}{2}, 1-c_2) > 0$,
+$\delta := \sigma/2000$, $z := X^\delta$, and $L := \log X$.  An interval $[a,b]\subset\N$
+is called a \emph{bulk interval} for $X$ if $1\le a\le b \le 2X$, $b\le 2a$, and
+$X/(4 L^{10}) \le a$.  Given a shift $h\neq 0$, an integer $n\in[1,X]$ lies in the
+\emph{bulk set} if $n \ge \lceil X/L^{10}\rceil$, $n + h > 0$,
+$P(n) \le L^{100}$, and $P((n+h)_+) \le L^{100}$.
+\leandef{\leanmod{TruncatedMangoldtHolder/EndpointMajorants.lean}{EndpointMajorants.lean}:
+\leandecl{TruncatedMangoldtHolder/EndpointMajorants.lean}{111}{120}{BulkSetup},
+\leandecl{TruncatedMangoldtHolder/EndpointMajorants.lean}{228}{230}{IsBulkInterval};
+\leanmod{TruncatedMangoldtHolder/EndpointHelpers.lean}{EndpointHelpers.lean}:
+\leandecl{TruncatedMangoldtHolder/EndpointHelpers.lean}{804}{810}{dyadicCover}.}
+
+\begin{proposition}[Bilinear label transfer and tail exclusion]\label{prop:bilinear-labels}
+\leavevmode
+\begin{enumerate}
+\item[(a)] \textbf{Bilinear label factorization.}
+Whenever $W_1, W_2 \ge 0$ on $[N_1, N_2]$ (with $n+h>0$) are majorized by label lists
+$\cL_1$ on $[N_1,N_2]$ and $\cL_2$ on $[N_1+h, N_2+h]$ whose labels satisfy
+$k \le K_i$ and $u \le z$, and $C_{\mathrm{two}} K_1 K_2 (\max(z,2))^{100} \le N_2 - N_1 + 1$,
+\[
+  \sum_{n=N_1}^{N_2} W_1(n)\,W_2(n+h)
+  \le 128\,|h|\,s(2|h|)\,(N_2 - N_1 + 1)\,\cM(\cL_1)\,\cM(\cL_2).
+\]
+\item[(b)] \textbf{Global bilinear endpoint correlation.}
+There exists $X_0 \ge e^{200}$ (depending only on $h,c_1,c_2$) such that whenever
+$X\ge X_0$, $W_1, W_2\ge 0$ have non-bulk correlation sum at most $T_{\mathrm{tail}}$,
+and on every bulk interval $[a,b]$ there exist label lists $\cL_1, \cL_2$ with
+$k \le X^{1/2-\sigma/2}$, $u \le z$, $\cM(\cL_i)\le M_i$ majorizing
+$W_i(n)\one_{P(n)\le L^{100}}$, one has
+\begin{equation}\label{eq:bilinear-global}
+  \sum_{n=1}^X W_1(n)\,W_2\bigl((n+h)_+\bigr)
+  \le 128\,|h|\,s(2|h|)\,X\,M_1 M_2 + T_{\mathrm{tail}}.
+\end{equation}
+\item[(c)] \textbf{Non-bulk tail bound.}
+For any fixed $h\neq 0$, there exist $X_{\mathrm{tl}}, C_{\mathrm{tl}} > 0$ such that for
+all $X\ge X_{\mathrm{tl}}$ and all $t,u\in[0,1]$, the correlation sum of
+$|\lambda_t(n)\lambda_u((n+h)_+)|$ over all $n\in[1,X]$ outside the bulk set is at most
+$C_{\mathrm{tl}}\,X/\log X$.
+\end{enumerate}
+\leanref{\leanmod{TruncatedMangoldtHolder/SelbergSieve.lean}{SelbergSieve.lean}:
+(a) \leandecl{TruncatedMangoldtHolder/SelbergSieve.lean}{2056}{2071}{bilinear\ub label\ub bound};
+\leanmod{TruncatedMangoldtHolder/EndpointMajorants.lean}{EndpointMajorants.lean}:
+(b) \leandecl{TruncatedMangoldtHolder/EndpointMajorants.lean}{3730}{3740}{bilinear\ub endpoint\ub correlation};
+\leanmod{TruncatedMangoldtHolder/EndpointHelpers.lean}{EndpointHelpers.lean}:
+(c) \leandecl{TruncatedMangoldtHolder/EndpointHelpers.lean}{1137}{1142}{tail\ub prefix\ub and\ub powerful\ub bound}.}
+\end{proposition}
+
+\begin{proof}
+(a) Expanding $E_{\cL_1}(n)\,E_{\cL_2}(n+h)$ as a double sum over $(\ell_1,\ell_2)\in\cL_1\times\cL_2$
+and applying Theorem~\ref{thm:selberg}(c) to each pair $(\ell_1,\ell_2)$ immediately
+factors the right-hand side into $128|h|s(2|h|)(N_2-N_1+1)\cM(\cL_1)\cM(\cL_2)$.
+
+(b) Partition $[\lceil X/L^{10}\rceil, X]$ into pairwise disjoint dyadic blocks $[a_j, b_j]$
+with $b_j \le 2a_j$ and $b_j - a_j + 1 \ge a_j/2$ (save possibly the final block, which
+merges with its predecessor).  Since $K_1 K_2 z^{100} = X^{1 - \sigma + 100\delta}
+= X^{1 - (19/20)\sigma}$ while $b_j - a_j + 1 \gg X / L^{10}$, the sieve-length
+condition of part~(a) holds on every dyadic block once $X \ge X_0$.  Both $[a_j,b_j]$ and
+its $h$-shift $[a_j+h, b_j+h]$ are bulk intervals, so applying part~(a) on each block and
+summing $\sum_j (b_j - a_j + 1) \le X$ yields~\eqref{eq:bilinear-global}.
+
+(c) Every integer $n\in[1,X]$ satisfies $|\lambda_t(n)|\le \tau(n)\log X$.  Using
+H\"older's inequality together with the divisor-moment bound
+$\sum_{m\le 2X}\tau(m)^4 \ll X(\log X)^{15}$ (established via the $k$-fold divisor
+submultiplicativity bound $\tau_k(ab)\le \tau_k(a)\tau_k(b)$) and the elementary
+powerful-part tail count $\#\{n\le 2X : P(n) > Y\} \ll X Y^{-1/2}$:
+\begin{itemize}
+\item On the short prefix $n < \lceil X/L^{10}\rceil$ (or $n \le |h|$), Cauchy--Schwarz
+gives $O((X/L^{10})^{1/2}\cdot (X L^{15})^{1/2}\cdot L^2) = O(X/L)$.
+\item On the large-powerful set $P(n) > L^{100}$ (or $P((n+h)_+) > L^{100}$), H\"older
+with exponents $(2,4,4)$ gives $O((X L^{-50})^{1/2} (X L^{15})^{1/4} (X L^{15})^{1/4} L^2) = O(X/L)$.
+\end{itemize}
+\end{proof}
+\leanproof{\leanmod{TruncatedMangoldtHolder/SelbergSieve.lean}{SelbergSieve.lean}:
+\leandecl{TruncatedMangoldtHolder/SelbergSieve.lean}{2071}{2185}{bilinear\ub label\ub bound};
+\leanmod{TruncatedMangoldtHolder/EndpointHelpers.lean}{EndpointHelpers.lean}:
+\leandecl{TruncatedMangoldtHolder/EndpointHelpers.lean}{812}{853}{dyadicCoverAux\ub props},
+\leandecl{TruncatedMangoldtHolder/EndpointHelpers.lean}{855}{1136}{tail\ub holder\ub bound\ub aux, tail\ub prefix\ub bound\ub aux},
+\leandecl{TruncatedMangoldtHolder/EndpointHelpers.lean}{1142}{1297}{tail\ub prefix\ub and\ub powerful\ub bound};
+\leanmod{TruncatedMangoldtHolder/EndpointMajorants.lean}{EndpointMajorants.lean}:
+\leandecl{TruncatedMangoldtHolder/EndpointMajorants.lean}{3740}{3957}{bilinear\ub endpoint\ub correlation};
+divisor and powerful counts in \leanmod{TruncatedMangoldtHolder/ArithTools.lean}{ArithTools.lean}:
+\leandecl{TruncatedMangoldtHolder/ArithTools.lean}{637}{756}{card\ub powerfulPart\ub gt\ub le},
+\leandecl{TruncatedMangoldtHolder/ArithTools.lean}{1216}{1315}{sum\ub tauK\ub le}.}
+
+%% ============================================================================
+\section{Endpoint Majorants, Core Splitting, and Proofs of Theorems 1.1 and 1.2}\label{sec:majorants}
+%% ============================================================================
+
+\subsection{Factorization into hinge kernels and unit-log-bin Sobolev control}
+
+Let $n\ge 1$ be factored as $n = P v$ with $P = P(n)$ powerful and $v = v(n)$ squarefree,
+$\gcd(P, v) = 1$.  For any divisor $d_0 \mid v$ (which we will take to be $d_0 = pqA$),
+write $v = d_0 m$ with $\gcd(d_0, m) = 1$.  Because $\mu(d) = 0$ unless $d$ is squarefree,
+every squarefree divisor $d\mid n$ factors uniquely as $d = e c f$ with $e\mid\rad(P)$,
+$c\mid d_0$, and $f\mid m$.  When $m$ is $z$-rough, $m$ has at most $\lfloor 1/\delta\rfloor$
+prime factors (and hence $\tau(m) \le 2^{1/\delta}$).  Grouping the inner sum over
+$c\mid d_0$ yields the exact identities
+\begin{align}
+  \lambda_t(n)
+  &= \sum_{e\mid\rad(P)} \mu(e) \sum_{f\mid m} \mu(f)\,
+     F_{d_0}\!\bigl(t\log X - \log(ef)\bigr), \label{eq:lambda-to-hinge} \\
+  \lambda_t(n) - \lambda_s(n)
+  &= \sum_{e\mid\rad(P)} \mu(e) \sum_{f\mid m} \mu(f)\,
+     F_{d_0, (t-s)\log X}\!\bigl(s\log X - \log(ef)\bigr)
+  \qquad (s \le t). \label{eq:diff-to-hinge}
+\end{align}
+Crucially, because $F_{d_0}$ is supported on $[0, \log d_0]$ (when $\omega(d_0)\ge 2$),
+a summand at $(e, f)$ vanishes unless $t\log X - \log(ef)\in[0, \log d_0]$.  Writing
+$m = f r$, on a bulk interval $[a,b]$ where $a\le P d_0 f r \le b \le 2a$, fixing the
+cofactor $r$ localizes $\log f = \log n - \log(P d_0 r)$ to an interval of length
+$\le \log 2 < 1$!  Consequently, for each fixed $P, e, d_0$, partitioning the
+$u$-rough cofactor $r$ into unit logarithmic bins
+$I_\ell := \{r\ge 1 : \lfloor\log r\rfloor = \ell\}$ gives the discrete 1D Sobolev bound:
+for any continuous $F$ with FTC derivative $F'$,
+\begin{equation}\label{eq:sobolev-bin}
+  \sum_{\ell = \ell_{\mathrm{lo}}}^{\ell_{\mathrm{hi}}}
+    \sup_{u\in[\alpha_\ell - 4, \alpha_\ell + 4]} |F(u)|
+  \le 6\,\bigl(\|F\|_{L^1(\R)} + \|F'\|_{L^1(\R)}\bigr),
+\end{equation}
+while on each bin $I_\ell$, the sieve weight $\sum_{r\in I_\ell,\, P^-(r) > u} s(r)/r$ is
+bounded by $C_{\mathrm{bin}} / \log(2u)$ by Theorem~\ref{thm:selberg}(b)!
+Moreover, because the support constraint $t\log X - \log(ef) \le \log d_0$ requires
+$e f \ge X^{c_1}/d_0$ whenever $F_{d_0}(t\log X - \log(ef))\neq 0$, the remaining
+cofactor $r = n / (P d_0 f)$ on $[a,b]\subset[1,2X]$ satisfies
+$r \le 2X / (X^{c_1}/d_0) = 2 d_0 X^{1 - c_1}$.  Since $P \le L^{100}$,
+$d_0 \le X^{100\delta}$ on the good core, $c_1 \ge \tfrac{1}{2} + \sigma$, and
+$100\delta = \sigma/20$, every resulting sieve-label modulus $k = P d_0 r$ automatically
+satisfies $k \le X^{1/2 - \sigma/2}$!
+\leandef{\leanmod{TruncatedMangoldtHolder/EndpointHelpers.lean}{EndpointHelpers.lean}:
+\leandecl{TruncatedMangoldtHolder/EndpointHelpers.lean}{243}{249}{lambdaExp\ub eq\ub sum\ub hingeKernel},
+\leandecl{TruncatedMangoldtHolder/EndpointHelpers.lean}{308}{314}{lambdaExp\ub sub\ub eq\ub sum\ub hingeDiff},
+\leandecl{TruncatedMangoldtHolder/EndpointHelpers.lean}{719}{723}{unitLogBin},
+\leandecl{TruncatedMangoldtHolder/EndpointHelpers.lean}{762}{803}{sum\ub unitLogBin\ub rough\ub le}.}
+
+\subsection{Scale-adapted core splitting and the three endpoint majorants}
+
+Let $Z_{\mathrm{val}} := \delta\log X$ so $z = e^{Z_{\mathrm{val}}} = X^\delta$.  For
+each bulk integer $n = P v$, classify the squarefree part $v$ by its prime factors $\le z$:
+\begin{itemize}
+\item \textbf{Zero small primes} ($P^-(v) > z$): at most $\lfloor 1/\delta\rfloor$ prime
+factors divide $v$, so $\tau(v) \le 2^{1/\delta}$ and $|\lambda_t(n)|$ is bounded directly
+by $O(\tau(\rad(P))\log X)$ on a single $z$-rough label $(P, z, w)$ whose mass carries a
+factor $1/\log(2z) = 1/(\delta L)$, canceling the $\log X$ factor (and gaining $H/L$ for
+$\lambda_t - \lambda_s$, or $1/L$ when $1 < P \le M$!).
+\item \textbf{Exactly one small prime} $p \le z$ dividing $v$: writing $v = p m$ with
+$P^-(m) > z$, prime pairing gives $|\lambda_t(n)| \le \tau(\rad(P))\tau(m)\log p$ and
+$|\lambda_t(n) - \lambda_s(n)| \le \tau(\rad(P))\tau(m)\min(\log p, (t-s)\log X)$.
+Summing the label $(P p, z, w)$ over $p \le z$ yields mass
+$\ll (\tau(\rad(P))s(P)/P) \cdot (\min(\log Y + 1, Z_{\mathrm{val}})/Z_{\mathrm{val}})$
+(or $(1 + (t-s)L)/Z_{\mathrm{val}}$ for differences), which is even smaller than the
+two-prime contribution.
+\item \textbf{At least two small primes} $p < q \le z$ dividing $v$: let $p < q$ be the
+two smallest prime factors of $v$.  Fix an interpolation parameter $\alpha\in(0,1)$ and
+set the adaptive core ceiling
+\begin{equation}\label{eq:Vq-def}
+  V_q := (\log q)^\alpha Z_{\mathrm{val}}^{1 - \alpha} \in [\log q,\, Z_{\mathrm{val}}],
+  \qquad
+  \beta := (1 - \alpha)\,\gamma_0 \in (0, \gamma_0).
+\end{equation}
+Factor $v = p q A m$ where $A$ is the product of all prime factors of $v$ in
+$(q, e^{V_q}]$ and $m$ is $e^{V_q}$-rough.  Split into two regimes according to whether
+$A \le e^{T_{\log}}$ with $T_{\log} := 100 Z_{\mathrm{val}}$:
+  \begin{enumerate}
+  \item \emph{Good core ($A \le e^{T_{\log}}$):} Apply~\eqref{eq:lambda-to-hinge} or
+  \eqref{eq:diff-to-hinge} with $d_0 = pqA$ and the unit-log-bin Sobolev
+  bound~\eqref{eq:sobolev-bin} on the $e^{V_q}$-rough cofactor $r$.  Each bin gives a
+  factor $1/V_q$ from the roughness of $r$ AND a factor $1/V_q$ from the roughness of
+  the remaining sieve label $(P pqA r, e^{V_q}, w)$, producing $1/V_q^2$ times the
+  weighted Plancherel sum of Theorem~\ref{thm:weighted-plancherel} at $Z = e^{V_q}$!
+  With $x := Z_{\mathrm{val}}/\log q \ge 1$, the scaling identity
+  \begin{equation}\label{eq:vq-scaling}
+    \frac{1}{V_q^2}\,(\log q)\left(\frac{V_q}{\log q}\right)^{\frac{1}{2}+\sqrt{2}}
+    = \frac{1}{\log q}\cdot x^{-(1-\alpha)\gamma_0}
+    = \frac{1}{\log q}\left(\frac{\log q}{Z_{\mathrm{val}}}\right)^\beta
+  \end{equation}
+  produces an exact power saving $(\log q / Z_{\mathrm{val}})^\beta$!
+  \item \emph{Bad core ($A > e^{T_{\log}}$):} Because every prime factor of $A$ is at
+  most $e^{V_q}$, there exists a \emph{marked divisor} $d \mid A$ in the dyadic window
+  $[e^{T_{\log}}, e^{T_{\log}+V_q}]$ (by multiplying primes of $A$ greedily).  Bounding
+  $|\lambda_t(n)|$ via the two-prime-factor bound on $(p,q)$ and applying Rankin's trick
+  $\one_{d \ge e^{T_{\log}}} \le (d / e^{T_{\log}})^{1/V_q}$ with $d\in\cS(q, e^{V_q})$
+  gives an upper bound proportional to
+  \[
+    \left(\frac{V_q}{\log q}\right)^{12}\exp\!\left(-\frac{T_{\log}}{V_q}\right)
+    = x^{12(1-\alpha)}\exp(-100\,x^\alpha)
+    \ll_\alpha x^{-1}
+    \le \left(\frac{\log q}{Z_{\mathrm{val}}}\right)^\beta!
+  \]
+  \end{enumerate}
+Summing both contributions over all pairs $p < q \le z$ via the prime-pair summation
+lemma (\texttt{sum\_pq\_prime\_kernel\_bound}, derived from
+Proposition~\ref{prop:prime-cosine}(c)) yields the factor $(H_{\mathrm{eff}}/Z_{\mathrm{val}})^\beta$!
+\end{itemize}
+
+Define the convergent powerful-part tail series
+\begin{equation}\label{eq:powerful-tail}
+  \mathcal T(M) := \sum_{\substack{P > M \\ P \text{ powerful}}}
+    \frac{\tau(\rad(P))\,s(P)}{P}
+  \qquad (M \in \N).
+\end{equation}
+Because every powerful $P$ writes as $a^2 b^3$ and $\tau(\rad(P))s(P) \ll_\eta P^\eta$
+for every $\eta > 0$, the series $\mathcal T(0)$ converges and $\mathcal T(M) \to 0$ as
+$M\to\infty$.
+\leandef{\leanmod{TruncatedMangoldtHolder/EndpointMajorants.lean}{EndpointMajorants.lean}:
+\leandecl{TruncatedMangoldtHolder/EndpointMajorants.lean}{1503}{1504}{powerfulTail},
+\leandecl{TruncatedMangoldtHolder/EndpointMajorants.lean}{1551}{1591}{tendsto\ub powerfulTail\ub zero};
+\leanmod{TruncatedMangoldtHolder/ArithTools.lean}{ArithTools.lean}:
+\leandecl{TruncatedMangoldtHolder/ArithTools.lean}{758}{1022}{summable\ub powerful\ub tau\ub sWeight}.}
+
+\begin{proposition}[The three endpoint majorants]\label{prop:endpoint-majorants}
+Let $\tfrac{1}{2} < c_1 \le c_2 < 1$, $\sigma = \min(c_1-\tfrac{1}{2}, 1-c_2)$,
+$\delta = \sigma/2000$, $z = X^\delta$, $Z_{\mathrm{val}} = \delta L$, and $L = \log X$.
+For all sufficiently large $X$ and every bulk interval $[a,b]$:
+\begin{enumerate}
+\item[(a)] \textbf{Fixed / small-prime / powerful-filtered majorant.}
+There exists $C_{\mathrm{fix}} > 0$ such that for any $t\in[c_1,c_2]$, any set $\cP$ of
+powerful integers $P \le L^{100}$, and either (i) no small-prime restriction
+($H_{\mathrm{eff}} = Z_{\mathrm{val}}$) or (ii) the restriction $P^-(v(n)) \le Y$ for
+some $2 \le Y \le z$ ($H_{\mathrm{eff}} = \min(\log Y + 1, Z_{\mathrm{val}})$), there
+exists a label list $\cL$ with $k \le X^{1/2-\sigma/2}$, $u \le z$, majorizing
+$|\lambda_t(n)|$ on those $n\in[a,b]$ satisfying $P(n)\in\cP$ (and $P^-(v(n))\le Y$ in
+case~(ii)), with sieve mass
+\begin{equation}\label{eq:maj-fixed}
+  \cM(\cL)
+  \le C_{\mathrm{fix}}
+      \left(\sum_{P\in\cP}\frac{\tau(\rad(P))\,s(P)}{P}\right)
+      \left(\frac{H_{\mathrm{eff}}}{Z_{\mathrm{val}}}\right)^{\kappa_0}.
+\end{equation}
+\item[(b)] \textbf{Cutoff-difference majorant.}
+For every $0 < \rho < \gamma_0$, there exists $C_{\mathrm{diff}} > 0$ such that for all
+$s,t\in[c_1,c_2]$, there exists a label list $\cL$ with $k \le X^{1/2-\sigma/2}$,
+$u \le z$, majorizing $|\lambda_t(n) - \lambda_s(n)|\one_{P(n)\le L^{100}}$ on $[a,b]$,
+with sieve mass
+\begin{equation}\label{eq:maj-diff}
+  \cM(\cL) \le C_{\mathrm{diff}}\,\bigl(L^{-1} + |t - s|\bigr)^\rho.
+\end{equation}
+\item[(c)] \textbf{Small nontrivial powerful + rough majorant.}
+For every fixed $M\in\N$ and $\eps > 0$, there exist $X_{\mathrm{sm}}, C_{\mathrm{sm}} > 0$
+such that for all $X \ge X_{\mathrm{sm}}$ and $t\in[c_1,c_2]$, there exists a label list
+$\cL$ with $k \le X^{1/2-\sigma/2}$, $u \le z$, majorizing
+$|\lambda_t(n)|\one_{1 < P(n) \le M \text{ and } P^-(v(n)) > X^\eps}$ on $[a,b]$, with
+sieve mass
+\begin{equation}\label{eq:maj-sm-rough}
+  \cM(\cL) \le \frac{C_{\mathrm{sm}}}{L}.
+\end{equation}
+\end{enumerate}
+\leanref{\leanmod{TruncatedMangoldtHolder/EndpointMajorants.lean}{EndpointMajorants.lean}:
+(a) \leandecl{TruncatedMangoldtHolder/EndpointMajorants.lean}{2169}{2191}{exists\ub fixed\ub endpoint\ub majorant},
+(b) \leandecl{TruncatedMangoldtHolder/EndpointMajorants.lean}{3460}{3477}{exists\ub diff\ub endpoint\ub majorant},
+(c) \leandecl{TruncatedMangoldtHolder/EndpointMajorants.lean}{3582}{3599}{exists\ub small\ub powerful\ub rough\ub majorant}.}
+\end{proposition}
+
+\begin{proof}
+(a) Apply the good-core / bad-core decomposition above with $\alpha = \tfrac{1}{2}$, so
+$\beta = \tfrac{1}{2}\gamma_0 = \kappa_0$.  When the small-prime restriction
+$P^-(v(n)) \le Y$ is active, the smallest prime factor $p$ of $v(n)$ satisfies
+$p \le Y$, so $\log p \le H_{\mathrm{eff}} = \min(\log Y + 1, Z_{\mathrm{val}})$, and
+\texttt{sum\_pq\_prime\_kernel\_bound} gives $(H_{\mathrm{eff}}/Z_{\mathrm{val}})^{\kappa_0}$.
+Summing over $P\in\cP$ produces~\eqref{eq:maj-fixed}.
+
+(b) Without loss of generality $s \le t$.  If $1 + (t-s)L > Z_{\mathrm{val}}$, then
+$L^{-1} + (t-s) \ge \delta/2$, so concatenating two $O(1)$ fixed majorants from part~(a)
+at $t$ and $s$ suffices.  If $H := (t-s)L$ satisfies $H' := 1 + H \le Z_{\mathrm{val}}$,
+choose $\alpha := \tfrac{1}{2}(1 - \rho/\gamma_0) \in (0, \tfrac{1}{2})$, so that
+$\beta := (1 - \alpha)\gamma_0 = \tfrac{1}{2}(\gamma_0 + \rho) \in (\rho, \gamma_0)$.
+For each pair $p < q \le z$:
+\begin{itemize}
+\item If $H \le \log p$, we use the translated-difference Plancherel bound~\eqref{eq:wp-diff},
+giving factor $(1+H)\log q \le H'\log q$ instead of $(\log p)(\log q)$;
+\item If $H > \log p$, we bound $|\lambda_t - \lambda_s| \le |\lambda_t| + |\lambda_s|$
+via two fixed-hinge Plancherel blocks~\eqref{eq:wp-fixed}, giving factor
+$2(\log p)(\log q) = 2\min(\log p, H')(\log q)$!
+\end{itemize}
+Thus every pair $p < q \le z$ carries the unified weight $\min(\log p, H')$, and
+\texttt{sum\_pq\_prime\_kernel\_bound} produces $(H'/Z_{\mathrm{val}})^\beta
+= \delta^{-\beta}(L^{-1} + (t-s))^\beta \le \delta^{-\beta}(L^{-1} + (t-s))^\rho$
+(since $H'/Z_{\mathrm{val}} \le 1$ and $\beta > \rho$).
+
+(c) Let $\eps' := \min(\eps, \delta) > 0$.  Whenever $1 < P \le M$ is powerful and
+$v$ is $X^{\eps'}$-rough, $v$ has at most $\lfloor 2/\eps'\rfloor$ prime factors, so
+$\tau(v) \le 2^{2/\eps'}$.  Crucially, because $P > 1$, there exists a prime $r\mid P$
+with $r^2 \mid P$ and $r \le M$; pairing divisors $d\mid n$ according to whether $r\mid d$
+gives the Lipschitz bound $|\lambda_t(n)| \le \tau(\rad(P))\tau(v)\log r \le M\cdot 2^{2/\eps'}\log(\max(2,M))$,
+independent of $X$!  Assigning one sieve label $(P, X^{\eps'}, w_P)$ per powerful
+$1 < P \le M$ yields total sieve mass
+\[
+  \sum_{1 < P \le M} \frac{w_P\, s(P)}{P\log(2 X^{\eps'})}
+  \le \frac{C_{M,\eps}}{\eps' L},
+\]
+which proves~\eqref{eq:maj-sm-rough}.
+\end{proof}
+\leanproof{\leanmod{TruncatedMangoldtHolder/EndpointMajorants.lean}{EndpointMajorants.lean}:
+\leandecl{TruncatedMangoldtHolder/EndpointMajorants.lean}{300}{770}{goodCoreBlock},
+\leandecl{TruncatedMangoldtHolder/EndpointMajorants.lean}{958}{1498}{badCoreBlock},
+\leandecl{TruncatedMangoldtHolder/EndpointMajorants.lean}{1611}{1697}{vq\ub scaling\ub bounds},
+\leandecl{TruncatedMangoldtHolder/EndpointMajorants.lean}{1735}{2034}{pq\ub core\ub block\ub fixed},
+\leandecl{TruncatedMangoldtHolder/EndpointMajorants.lean}{2191}{2613}{exists\ub fixed\ub endpoint\ub majorant},
+\leandecl{TruncatedMangoldtHolder/EndpointMajorants.lean}{2671}{2955}{pq\ub core\ub block\ub diff},
+\leandecl{TruncatedMangoldtHolder/EndpointMajorants.lean}{2958}{3459}{exists\ub diff\ub endpoint\ub majorant\ub small},
+\leandecl{TruncatedMangoldtHolder/EndpointMajorants.lean}{3477}{3581}{exists\ub diff\ub endpoint\ub majorant},
+and \leandecl{TruncatedMangoldtHolder/EndpointMajorants.lean}{3599}{3729}{exists\ub small\ub powerful\ub rough\ub majorant};
+marked divisor, Rankin bound, and prime-pair summation in
+\leanmod{TruncatedMangoldtHolder/EndpointHelpers.lean}{EndpointHelpers.lean}:
+\leandecl{TruncatedMangoldtHolder/EndpointHelpers.lean}{111}{161}{exists\ub marked\ub divisor},
+\leandecl{TruncatedMangoldtHolder/EndpointHelpers.lean}{507}{607}{rankin\ub large\ub core\ub bound},
+\leandecl{TruncatedMangoldtHolder/EndpointHelpers.lean}{647}{714}{sum\ub pq\ub prime\ub kernel\ub bound}.}
+
+\subsection{Proofs of Theorems~\ref{thm:main-holder} and~\ref{thm:rough-sqfree}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-holder}]
+For any finite threshold $X_0\ge 2$, the finitely many $2 \le X < X_0$ are absorbed into
+the constant $C$ via the trivial bound $|\lambda_t(n)| \le n\log X$, giving
+$\sum_{n=1}^X |\lambda_t(n)\lambda_u((n+h)_+)| \le X_0(X_0+|h|)(\log X_0)^2 X$ and
+using $1 \le (\log X_0)^\rho ((\log X)^{-1} + |t-s|)^\rho$.  Assume henceforth that
+$X \ge X_0$ is large enough for Propositions~\ref{prop:bilinear-labels}
+and~\ref{prop:endpoint-majorants}.
+
+(a) Apply Proposition~\ref{prop:bilinear-labels}(b) with $W_1 = |\lambda_t|$,
+$W_2 = |\lambda_u|$, the full-hinge $O(1)$ majorant from
+Proposition~\ref{prop:endpoint-majorants}(a) (with $\cP = \{P \le L^{100}\}$,
+$\sum_{P\in\cP}\tau(\rad(P))s(P)/P \le \mathcal T(0)$), and the non-bulk tail bound
+$T_{\mathrm{tail}} = C_{\mathrm{tl}} X/L \le C_{\mathrm{tl}} X$ from
+Proposition~\ref{prop:bilinear-labels}(c).  This gives~\eqref{eq:thm1-abs}.
+
+(b) For~\eqref{eq:thm1-single-left}, apply Proposition~\ref{prop:bilinear-labels}(b)
+with $W_1 = |\lambda_t - \lambda_s|$ (majorized via Proposition~\ref{prop:endpoint-majorants}(b)
+with mass $M_1 = C_{\mathrm{diff}}(L^{-1}+|t-s|)^\rho$), $W_2 = |\lambda_u|$ (majorized
+with mass $M_2 = O(1)$), and tail $2 C_{\mathrm{tl}} X / L$.  Because $0 < \rho < \gamma_0 < 1$
+and $L \ge 1$, we have $L^{-1} \le (L^{-1})^\rho \le (L^{-1} + |t-s|)^\rho$, so the tail
+is absorbed into $O(X(L^{-1}+|t-s|)^\rho)$.  The right-shift bound~\eqref{eq:thm1-single-right}
+is completely symmetric (swapping the two majorants).
+
+(c) Apply Proposition~\ref{prop:bilinear-labels}(b) with $W_1 = |\lambda_t - \lambda_s|$
+and $W_2 = |\lambda_v - \lambda_u|$, both majorized by
+Proposition~\ref{prop:endpoint-majorants}(b) with masses
+$M_1 = C_{\mathrm{diff}}(L^{-1}+|t-s|)^\rho$ and $M_2 = C_{\mathrm{diff}}(L^{-1}+|v-u|)^\rho$,
+and tail $4 C_{\mathrm{tl}} X/L$ (via the triangle inequality into four products).
+Crucially, because $\gamma_0 = \tfrac{3}{2}-\sqrt{2} < \tfrac{1}{2}$, we have
+$2\rho < 2\gamma_0 < 1$, and therefore
+\[
+  L^{-1} \le (L^{-1})^{2\rho} = (L^{-1})^\rho (L^{-1})^\rho
+  \le \bigl(L^{-1} + |t-s|\bigr)^\rho \bigl(L^{-1} + |v-u|\bigr)^\rho.
+\]
+Hence the $O(X/L)$ tail is also absorbed into the double-shift modulus,
+proving~\eqref{eq:thm1-double}.
+\end{proof}
+\leanproof{\leanmod{TruncatedMangoldtHolder/Main.lean}{Main.lean}:
+\leandecl{TruncatedMangoldtHolder/Main.lean}{202}{251}{abs\ub twin\ub correlation\ub bound},
+\leandecl{TruncatedMangoldtHolder/Main.lean}{258}{377}{holder\ub single\ub shift\ub bound},
+\leandecl{TruncatedMangoldtHolder/Main.lean}{384}{505}{holder\ub single\ub shift\ub right\ub bound},
+and \leandecl{TruncatedMangoldtHolder/Main.lean}{514}{679}{holder\ub double\ub shift\ub bound}.}
+
+\begin{proof}[Proof of Theorem~\ref{thm:rough-sqfree}]
+We first establish parts~(b) and~(c) for $f_t = \lambda_t$ (part~(a) is already
+Theorem~\ref{thm:main-holder}(a)), and then transfer all three parts to $B_{a,b,t}$.
+
+\medskip
+\noindent\emph{Step 1: Small-prime bound on the squarefree part.}
+Fix $0 < \eps \le \delta$.  For $X$ sufficiently large, $2 \le X^\eps \le z$,
+$\eps L \ge 1$ (so $\log(X^\eps) + 1 \le 2\eps L$), and $2 C_{\mathrm{tl}}/L \le (\eps/\delta)^{\kappa_0}$.
+Applying Proposition~\ref{prop:bilinear-labels}(b) twice---once with the small-prime
+majorant Proposition~\ref{prop:endpoint-majorants}(a)(ii) at $Y = X^\eps$ on the left and
+the $O(1)$ majorant on the right, and once symmetrically---gives an absolute constant
+$C_{\mathrm{sp}} > 0$ (independent of $\eps$) such that eventually
+\begin{equation}\label{eq:sp-bound}
+  \frac{1}{X}
+  \sum_{\substack{1 \le n \le X \\ P^-(v(n)) \le X^\eps \text{ or } P^-(v((n+h)_+)) \le X^\eps}}
+    \bigl|\lambda_t(n)\,\lambda_u\bigl((n+h)_+\bigr)\bigr|
+  \le C_{\mathrm{sp}}\left(\frac{\eps}{\delta}\right)^{\kappa_0}
+\end{equation}
+uniformly for $t, u\in[c_1,c_2]$.
+
+\medskip
+\noindent\emph{Step 2: Uniform non-squarefree vanishing for $\lambda_t$.}
+Fix $\eta > 0$.  Since $\mathcal T(M)\to 0$ as $M\to\infty$, choose $M\in\N$ large enough
+that $2 K_h C_{\mathrm{fix}} M_{\mathrm{full}} \mathcal T(M) \le \eta/4$, where
+$K_h = 128|h|s(2|h|)$.  Next choose $\eps\in(0,\delta]$ small enough that
+$C_{\mathrm{sp}}(\eps/\delta)^{\kappa_0} \le \eta/4$.  Now every $n\in[1,X]$ for which
+either $n$ or $m := (n+h)_+$ is not squarefree (noting that $m = 0$ contributes $0$ since
+$\lambda_u(0) = 0$) satisfies $P(n) > 1$ or $P(m) > 1$, and therefore falls into at least
+one of five cases:
+\begin{enumerate}
+\item $P(n) > M$ (bounded via Proposition~\ref{prop:endpoint-majorants}(a) on
+$\cP = \{M < P \le L^{100}\}$, mass $\le C_{\mathrm{fix}}\mathcal T(M)$),
+\item $P(m) > M$ (symmetric),
+\item $1 < P(n) \le M$ and $P^-(v(n)) > X^\eps$ (bounded via
+Proposition~\ref{prop:endpoint-majorants}(c), mass $\le C_{\mathrm{sm}}/L$),
+\item $1 < P(m) \le M$ and $P^-(v(m)) > X^\eps$ (symmetric),
+\item $P^-(v(n)) \le X^\eps$ or $P^-(v(m)) \le X^\eps$ (bounded by $\eta/4$ via~\eqref{eq:sp-bound}).
+\end{enumerate}
+Summing the five bounds via Proposition~\ref{prop:bilinear-labels}(b) gives at most
+$\eta/4 + O_{M,\eps}(1/L) + \eta/4 \le \eta$ for all sufficiently large $X$, uniformly in
+$t,u\in[c_1,c_2]$.  This proves~\eqref{eq:thm2-nonsq} for $\lambda_t$.
+
+\medskip
+\noindent\emph{Step 3: Full $X^\eps$-rough localization for $\lambda_t$.}
+If $n$ or $(n+h)_+$ fails to be $X^\eps$-rough, then either one of them is not squarefree
+or both are squarefree (in which case $v(n) = n$ and $v((n+h)_+) = (n+h)_+$) and one of
+their squarefree parts has a prime factor $\le X^\eps$.  Applying Step~1 together with
+Step~2 at $\eta := (\eps/\delta)^{\kappa_0}$ immediately yields~\eqref{eq:thm2-rough}
+with constant $C = C_{\mathrm{sp}} + 1$.
+
+\medskip
+\noindent\emph{Step 4: Transfer to divisor shells $B_{a,b,t}$.}
+Set $K := 1 + (c_2 - c_1)/(b - a) > 0$.  For every $t\in[c_1,c_2]$,
+$|t-a|/(b-a) \le K$ and $|t-b|/(b-a) \le K$, so by the triangle inequality,
+\[
+  |B_{a,b,t}(n)| \le K\,\bigl(|\lambda_t(n)| + |\lambda_b(n)| + |\lambda_a(n)|\bigr).
+\]
+Multiplying this pointwise bound for $(t, n)$ and $(u, (n+h)_+)$ yields a sum of $9$
+products $|\lambda_{r_1}(n)\lambda_{r_2}((n+h)_+)|$ with $r_1, r_2 \in \{a, b, t, u\}\subset[c_1,c_2]$.
+Therefore any uniform upper bound $B$ on
+$\sum_{n\in S}|\lambda_{r_1}(n)\lambda_{r_2}((n+h)_+)|$ transfers directly to
+$\sum_{n\in S}|B_{a,b,t}(n)B_{a,b,u}((n+h)_+)| \le 9 K^2 B$, proving
+parts~(a)--(c) for $B_{a,b,t}$.
+\end{proof}
+\leanproof{\leanmod{TruncatedMangoldtHolder/Main.lean}{Main.lean}:
+\leandecl{TruncatedMangoldtHolder/Main.lean}{684}{884}{lambdaExp\ub small\ub prime\ub bound},
+\leandecl{TruncatedMangoldtHolder/Main.lean}{891}{1179}{lambdaExp\ub nonsquarefree\ub vanishing},
+\leandecl{TruncatedMangoldtHolder/Main.lean}{1188}{1263}{lambdaExp\ub rough\ub localization},
+\leandecl{TruncatedMangoldtHolder/Main.lean}{1264}{1296}{abs\ub shellB\ub le},
+\leandecl{TruncatedMangoldtHolder/Main.lean}{1299}{1371}{sum\ub abs\ub shellB\ub le},
+\leandecl{TruncatedMangoldtHolder/Main.lean}{1376}{1390}{shell\ub abs\ub correlation\ub bound},
+\leandecl{TruncatedMangoldtHolder/Main.lean}{1399}{1427}{shell\ub rough\ub localization},
+and \leandecl{TruncatedMangoldtHolder/Main.lean}{1434}{1462}{shell\ub nonsquarefree\ub vanishing}.}
+
+%% ============================================================================
+\section{Cutoff Regularity, Threshold Bridging, and Mixed-Rectangle Reduction}\label{sec:bridging}
+%% ============================================================================
+
+\begin{proof}[Proof of Theorem~\ref{thm:threshold-bridge}]
+(1) For any $s, t \in [c_1, c_2]$ and $X \ge 2$, the target constant $c$ cancels in the
+difference $D_X(t) - D_X(s) = M_X(t,t) - M_X(s,s)$, and telescoping on each summand gives
+\[
+  D_X(t) - D_X(s)
+  = \frac{1}{X}\sum_{n=1}^X \Bigl[\bigl(\lambda_t(n) - \lambda_s(n)\bigr)\lambda_t\bigl((n+h)_+\bigr)
+    + \lambda_s(n)\bigl(\lambda_t\bigl((n+h)_+\bigr) - \lambda_s\bigl((n+h)_+\bigr)\bigr)\Bigr].
+\]
+Applying the triangle inequality together with Theorem~\ref{thm:main-holder}(b)
+(\eqref{eq:thm1-single-left} and~\eqref{eq:thm1-single-right}) yields
+\[
+  \bigl|D_X(t) - D_X(s)\bigr|
+  \le (C_L + C_R)\,\bigl((\log X)^{-1} + |t - s|\bigr)^\rho,
+\]
+establishing~\eqref{eq:thm3-holder}.
+
+(2a) Let $C_H > 0$ be the constant in~\eqref{eq:thm3-holder}, and set
+$C := 2^\rho C_H + 1$.  Fix $0 < d \le \min(t_0 - c_1, c_2 - t_0)$ and choose the
+strictly interior anchor point $s := t_0 - d/2 \in [c_1, t_0)$.  By hypothesis,
+$D_X(s)\to 0$ as $X\to\infty$, so for all sufficiently large $X$ we have simultaneously
+$|D_X(s)| < d^\rho$, $X \ge 2$, and $(\log X)^{-1} \le d/2$.  Now let $t\in\R$ satisfy
+$|t - t_0| \le d$.  Then $t \in [c_1, c_2]$ and
+$|t - s| = |(t - t_0) + d/2| \le d + d/2 = \tfrac{3}{2}d$, hence
+$(\log X)^{-1} + |t - s| \le 2d$.  By~\eqref{eq:thm3-holder},
+\[
+  \bigl|D_X(t)\bigr|
+  \le \bigl|D_X(t) - D_X(s)\bigr| + \bigl|D_X(s)\bigr|
+  \le C_H (2d)^\rho + d^\rho
+  = (2^\rho C_H + 1)\,d^\rho
+  = C\,d^\rho,
+\]
+proving~\eqref{eq:thm3-bridge-quant}.
+
+(2b) Given $t_0\in(\tfrac{1}{2},1)$, set $c_1 := (\tfrac{1}{2} + t_0)/2$ and
+$c_2 := (t_0 + 1)/2$, so $\tfrac{1}{2} < c_1 < t_0 < c_2 < 1$.  Apply part~(2a) with
+exponent $\rho := \kappa_0 \in (0, \gamma_0)$ to obtain $C > 0$.  Given any $\eps > 0$,
+choose $d := \min\bigl(t_0 - c_1,\, c_2 - t_0,\, (\eps/(2C))^{1/\kappa_0}\bigr) > 0$.
+Then $C d^{\kappa_0} \le \eps/2 < \eps$.  Because $t_X \to t_0$, we have
+$|t_X - t_0| \le d$ for all sufficiently large $X$, and part~(2a) yields
+$|D_X(t_X)| \le C d^{\kappa_0} < \eps$ eventually.  Thus $D_X(t_X) \to 0$.
+
+(3) For any $s,t,u,v\in[c_1,c_2]$ and $X\ge 2$, factoring the rectangular second
+difference gives
+\[
+  \bigl(M_X(t,v) - M_X(s,v)\bigr) - \bigl(M_X(t,u) - M_X(s,u)\bigr)
+  = \frac{1}{X}\sum_{n=1}^X \bigl(\lambda_t(n) - \lambda_s(n)\bigr)
+    \bigl(\lambda_v\bigl((n+h)_+\bigr) - \lambda_u\bigl((n+h)_+\bigr)\bigr).
+\]
+Applying the triangle inequality and Theorem~\ref{thm:main-holder}(c)
+(\eqref{eq:thm1-double}) immediately gives~\eqref{eq:thm3-rect}.  Finally, specializing
+\eqref{eq:thm3-rect} to $u = s$ and $v = t$ and observing the algebraic identity
+\[
+  D_X(t) - \bigl((M_X(t,s)-c) + (M_X(s,t)-c) - D_X(s)\bigr)
+  = \bigl(M_X(t,t) - M_X(s,t)\bigr) - \bigl(M_X(t,s) - M_X(s,s)\bigr)
+\]
+produces~\eqref{eq:thm3-cross}.
+\end{proof}
+\leanproof{\leanmod{TruncatedMangoldtHolder/Main.lean}{Main.lean}:
+\leandecl{TruncatedMangoldtHolder/Main.lean}{1480}{1527}{discrepancy\ub holder\ub bound},
+\leandecl{TruncatedMangoldtHolder/Main.lean}{1535}{1590}{threshold\ub bridge\ub uniform\ub bound},
+\leandecl{TruncatedMangoldtHolder/Main.lean}{1596}{1636}{threshold\ub bridge\ub tendsto},
+\leandecl{TruncatedMangoldtHolder/Main.lean}{1644}{1670}{mixed\ub rectangle\ub holder\ub bound},
+and \leandecl{TruncatedMangoldtHolder/Main.lean}{1679}{1694}{threshold\ub bridge\ub mixed\ub rectangle\ub bound}.}
+
+%% ============================================================================
+\section*{Appendix: Lean 4 formalization certificate and AI declaration}
+\label{app:lean-certificate}
+%% ============================================================================
+
+Every theorem, proposition, lemma, and corollary in Sections~\ref{sec:intro}--\ref{sec:bridging}
+has been completely formalized and machine-checked in Lean~4 using
+\href{https://github.com/leanprover-community/mathlib4}{Mathlib} and
+\href{https://github.com/AlexKontorovich/PrimeNumberTheoremAnd}{\texttt{PrimeNumberTheoremAnd}}
+(solely for the classical strong Prime Number Theorem~\eqref{eq:strong-pnt}).  We use
+Lean~4.35.0, Mathlib at revision
+\href{https://github.com/leanprover-community/mathlib4/commit/56a005855ea17e0b0958f73ec801ae140b0a1679}{\texttt{56a005855ea1}},
+and \texttt{PrimeNumberTheoremAnd} at revision
+\href{https://github.com/AlexKontorovich/PrimeNumberTheoremAnd/commit/a4fb6989b07e9c76b511807ae93e33e25b820e9b}{\texttt{a4fb6989b07e}},
+with auto-implicits disabled (\texttt{autoImplicit} and \texttt{relaxedAutoImplicit} both
+set to \texttt{false}).  The complete Lean development consists of nine library modules
+under \leandir{TruncatedMangoldtHolder} plus the root import file
+\leanfile{TruncatedMangoldtHolder.lean} (16{,}198 lines), together with a Mathlib-only
+formal specification in \leanfile{Challenge/Basic.lean} (importing only Mathlib, with no
+dependency on \texttt{PrimeNumberTheoremAnd} or project-local definitions), its zero-sorry
+proof in \leanfile{Solution/Basic.lean}, a \texttt{comparator} configuration
+(\leanfile{Comparator/comparator.json}), a Palomar metadata manifest
+(\leanfile{formalization.yaml}), and an axiom audit script
+(\leanfile{VerifyAxioms.lean}).  The file \leanfile{lake-manifest.json} records the
+pinned revisions of all software dependencies.  The formal statements, proof sources,
+and verification instructions are available at
+\begin{center}
+\url{https://github.com/zpconn/truncated-mangoldt-holder}.
+\end{center}
+
+The formal challenge file \leanfile{Challenge/Basic.lean} imports only Mathlib and
+states Theorems~\ref{thm:main-holder}, \ref{thm:rough-sqfree}, and~\ref{thm:threshold-bridge}
+directly over Mathlib primitives, with zero project-local definitions or custom
+structures.  Building the library and solution (\texttt{lake build} and
+\texttt{lake build Challenge Solution}) and executing
+\texttt{lake env lean VerifyAxioms.lean} checks every headline declaration in
+\leanfile{Solution/Basic.lean} and \leandir{TruncatedMangoldtHolder} (38 declarations in
+total) with zero \texttt{sorry}, zero custom axioms, zero \texttt{native\_decide}, and
+strictly Lean's three standard foundational axioms:
+\[
+  \texttt{[propext, Classical.choice, Quot.sound]}.
+\]
+External kernel-only verification against \leanfile{Challenge/Basic.lean} may also be
+performed via \href{https://github.com/leanprover/comparator}{\texttt{comparator}}
+(\texttt{leanprover/comparator}) using \leanfile{Comparator/comparator.json}.
+Table~\ref{tab:lean-map} records the exact correspondence between manuscript results
+and verified Lean~4 declarations, with every module and declaration linked directly to
+its source lines on GitHub.
+
+This paper and its accompanying Lean~4 repository were produced through human--AI
+collaboration under the direction of the author, Zach Conn, who directed the research
+program, selected these results for standalone formalization, and is accountable for the
+repository and manuscript.  The mathematical proof strategy was developed with AI
+research agents under the author's direction, and the complete zero-axiom Lean~4
+formalization, comparator specification, and LaTeX manuscript were authored by an AI
+coding agent (Antigravity) at the author's request and verified mechanically by the
+Lean~4 kernel.  Additional provenance metadata is recorded in
+\leanfile{formalization.yaml} and
+\href{\leanrepo/AI_DISCLOSURE.md}{\texttt{AI\_DISCLOSURE.md}}.
+
+\newpage
+\begin{table}[t!]
+\centering
+\caption{Exact correspondence between results in this manuscript and verified Lean~4 declarations (all links point to exact GitHub source lines).}
+\label{tab:lean-map}
+\scriptsize
+\renewcommand{\arraystretch}{0.88}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Paper Result & Lean~4 Module & Declaration Name(s) \\
+\midrule
+Challenge (Theorem~\ref{thm:main-holder}) & \leanmod{Challenge/Basic.lean}{Challenge/Basic.lean} & \leandecl{Challenge/Basic.lean}{31}{68}{Challenge.abs\_correlation\_and\_holder\_continuity} \\
+Solution (Theorem~\ref{thm:main-holder}) & \leanmod{Solution/Basic.lean}{Solution/Basic.lean} & \leandecl{Solution/Basic.lean}{17}{51}{Challenge.abs\_correlation\_and\_holder\_continuity} \\
+Challenge / Solution (Theorem~\ref{thm:rough-sqfree}) & \leanmod{Solution/Basic.lean}{Solution/Basic.lean} & \leandecl{Solution/Basic.lean}{54}{117}{Challenge.rough\_squarefree\_localization} \\
+Challenge / Solution (Theorem~\ref{thm:threshold-bridge}) & \leanmod{Solution/Basic.lean}{Solution/Basic.lean} & \leandecl{Solution/Basic.lean}{120}{179}{Challenge.cutoff\_regularity\_and\_threshold\_bridging} \\
+\midrule
+Eqs.~\eqref{eq:trunc-lambda}--\eqref{eq:gamma-kappa} (core defs) & \leanmod{TruncatedMangoldtHolder/Defs.lean}{Defs.lean} & \begin{tabular}[t]{@{}l@{}}\leandecl{TruncatedMangoldtHolder/Defs.lean}{26}{37}{truncLambda, lambdaExp, shellB}\\\leandecl{TruncatedMangoldtHolder/Defs.lean}{40}{68}{gammaZero, kappaZero, sWeight, IsRough}\end{tabular} \\
+Theorem~\ref{thm:main-holder}(a) ($O_h(X)$ corr.) & \leanmod{TruncatedMangoldtHolder/Main.lean}{Main.lean} & \leandecl{TruncatedMangoldtHolder/Main.lean}{198}{251}{abs\_twin\_correlation\_bound} \\
+Theorem~\ref{thm:main-holder}(b) (single-shift) & \leanmod{TruncatedMangoldtHolder/Main.lean}{Main.lean} & \begin{tabular}[t]{@{}l@{}}\leandecl{TruncatedMangoldtHolder/Main.lean}{252}{377}{holder\_single\_shift\_bound}\\\leandecl{TruncatedMangoldtHolder/Main.lean}{378}{505}{holder\_single\_shift\_right\_bound}\end{tabular} \\
+Theorem~\ref{thm:main-holder}(c) (double-shift) & \leanmod{TruncatedMangoldtHolder/Main.lean}{Main.lean} & \leandecl{TruncatedMangoldtHolder/Main.lean}{506}{679}{holder\_double\_shift\_bound} \\
+Theorem~\ref{thm:rough-sqfree} ($\lambda_t$ localization) & \leanmod{TruncatedMangoldtHolder/Main.lean}{Main.lean} & \begin{tabular}[t]{@{}l@{}}\leandecl{TruncatedMangoldtHolder/Main.lean}{684}{884}{lambdaExp\_small\_prime\_bound}\\\leandecl{TruncatedMangoldtHolder/Main.lean}{885}{1179}{lambdaExp\_nonsquarefree\_vanishing}\\\leandecl{TruncatedMangoldtHolder/Main.lean}{1180}{1263}{lambdaExp\_rough\_localization}\end{tabular} \\
+Theorem~\ref{thm:rough-sqfree} ($B_{a,b,t}$ shells) & \leanmod{TruncatedMangoldtHolder/Main.lean}{Main.lean} & \begin{tabular}[t]{@{}l@{}}\leandecl{TruncatedMangoldtHolder/Main.lean}{1372}{1390}{shell\_abs\_correlation\_bound}\\\leandecl{TruncatedMangoldtHolder/Main.lean}{1391}{1427}{shell\_rough\_localization}\\\leandecl{TruncatedMangoldtHolder/Main.lean}{1428}{1462}{shell\_nonsquarefree\_vanishing}\end{tabular} \\
+Theorem~\ref{thm:threshold-bridge}(1)--(2) (bridging) & \leanmod{TruncatedMangoldtHolder/Main.lean}{Main.lean} & \begin{tabular}[t]{@{}l@{}}\leandecl{TruncatedMangoldtHolder/Main.lean}{1474}{1527}{discrepancy\_holder\_bound}\\\leandecl{TruncatedMangoldtHolder/Main.lean}{1528}{1590}{threshold\_bridge\_uniform\_bound}\\\leandecl{TruncatedMangoldtHolder/Main.lean}{1591}{1636}{threshold\_bridge\_tendsto}\end{tabular} \\
+Theorem~\ref{thm:threshold-bridge}(3) (mixed rect.) & \leanmod{TruncatedMangoldtHolder/Main.lean}{Main.lean} & \begin{tabular}[t]{@{}l@{}}\leandecl{TruncatedMangoldtHolder/Main.lean}{1637}{1670}{mixed\_rectangle\_holder\_bound}\\\leandecl{TruncatedMangoldtHolder/Main.lean}{1671}{1694}{threshold\_bridge\_mixed\_rectangle\_bound}\end{tabular} \\
+\midrule
+Prop.~\ref{prop:prime-cosine}(a)--(c) (cosine/PNT) & \leanmod{TruncatedMangoldtHolder/PrimeCosineBound.lean}{PrimeCosineBound.lean} & \begin{tabular}[t]{@{}l@{}}\leandecl{TruncatedMangoldtHolder/PrimeCosineBound.lean}{951}{1375}{prime\_cosine\_lower\_bound}\\\leandecl{TruncatedMangoldtHolder/PrimeCosineBound.lean}{1376}{1475}{euler\_product\_fourier\_bound}\\\leandecl{TruncatedMangoldtHolder/PrimeCosineBound.lean}{1601}{2032}{dyadic\_prime\_sum\_bound}\end{tabular} \\
+Lemma~\ref{lem:hinge-fourier} (hinge Fourier) & \leanmod{TruncatedMangoldtHolder/HingeKernel.lean}{HingeKernel.lean} & \begin{tabular}[t]{@{}l@{}}\leandecl{TruncatedMangoldtHolder/HingeKernel.lean}{776}{902}{fourier\_hingeDeriv}, \leandecl{TruncatedMangoldtHolder/HingeKernel.lean}{903}{1009}{fourier\_hingeKernel}\\\leandecl{TruncatedMangoldtHolder/HingeKernel.lean}{1044}{1077}{fourier\_hingeDiff, fourier\_hingeDiffDeriv}\\\leandecl{TruncatedMangoldtHolder/HingeKernel.lean}{1078}{1156}{plancherel\_l1\_l2}\end{tabular} \\
+Theorem~\ref{thm:weighted-plancherel} ($\kappa=\sqrt{2}$) & \leanmod{TruncatedMangoldtHolder/WeightedPlancherel.lean}{WeightedPlancherel.lean} & \begin{tabular}[t]{@{}l@{}}\leandecl{TruncatedMangoldtHolder/WeightedPlancherel.lean}{1339}{1513}{weighted\_plancherel\_fixed}\\\leandecl{TruncatedMangoldtHolder/WeightedPlancherel.lean}{1514}{1680}{weighted\_plancherel\_diff}\end{tabular} \\
+\midrule
+Theorem~\ref{thm:selberg} (Selberg sieve) & \leanmod{TruncatedMangoldtHolder/SelbergSieve.lean}{SelbergSieve.lean} & \begin{tabular}[t]{@{}l@{}}\leandecl{TruncatedMangoldtHolder/SelbergSieve.lean}{316}{892}{selberg\_upper\_bound}\\\leandecl{TruncatedMangoldtHolder/SelbergSieve.lean}{1291}{1607}{one\_form\_rough\_count\_bound, \_s\_sum\_bin}\\\leandecl{TruncatedMangoldtHolder/SelbergSieve.lean}{1608}{2013}{two\_form\_rough\_count\_bound}\end{tabular} \\
+Def.~\ref{def:sieve-label} \& Prop.~\ref{prop:bilinear-labels}(a) & \leanmod{TruncatedMangoldtHolder/SelbergSieve.lean}{SelbergSieve.lean} & \begin{tabular}[t]{@{}l@{}}\leandecl{TruncatedMangoldtHolder/SelbergSieve.lean}{2014}{2042}{SieveLabel, labelMass, MajorizesOn}\\\leandecl{TruncatedMangoldtHolder/SelbergSieve.lean}{2056}{2185}{bilinear\_label\_bound}\end{tabular} \\
+Prop.~\ref{prop:bilinear-labels}(c) \& Sobolev bins & \leanmod{TruncatedMangoldtHolder/EndpointHelpers.lean}{EndpointHelpers.lean} & \begin{tabular}[t]{@{}l@{}}\leandecl{TruncatedMangoldtHolder/EndpointHelpers.lean}{243}{331}{lambdaExp\_eq\_sum\_hingeKernel, \_sub\_}\\\leandecl{TruncatedMangoldtHolder/EndpointHelpers.lean}{507}{714}{rankin\_large\_core\_bound, sum\_pq\_prime\_kernel\_bound}\\\leandecl{TruncatedMangoldtHolder/EndpointHelpers.lean}{762}{803}{sum\_unitLogBin\_rough\_le}\\\leandecl{TruncatedMangoldtHolder/EndpointHelpers.lean}{1137}{1297}{tail\_prefix\_and\_powerful\_bound}\end{tabular} \\
+Prop.~\ref{prop:endpoint-majorants} \& Prop.~\ref{prop:bilinear-labels}(b) & \leanmod{TruncatedMangoldtHolder/EndpointMajorants.lean}{EndpointMajorants.lean} & \begin{tabular}[t]{@{}l@{}}\leandecl{TruncatedMangoldtHolder/EndpointMajorants.lean}{300}{1498}{goodCoreBlock, badCoreBlock}\\\leandecl{TruncatedMangoldtHolder/EndpointMajorants.lean}{2169}{2613}{exists\_fixed\_endpoint\_majorant}\\\leandecl{TruncatedMangoldtHolder/EndpointMajorants.lean}{3460}{3581}{exists\_diff\_endpoint\_majorant}\\\leandecl{TruncatedMangoldtHolder/EndpointMajorants.lean}{3582}{3729}{exists\_small\_powerful\_rough\_majorant}\\\leandecl{TruncatedMangoldtHolder/EndpointMajorants.lean}{3730}{3957}{bilinear\_endpoint\_correlation}\end{tabular} \\
+Powerful / divisor tools & \leanmod{TruncatedMangoldtHolder/ArithTools.lean}{ArithTools.lean} & \begin{tabular}[t]{@{}l@{}}\leandecl{TruncatedMangoldtHolder/ArithTools.lean}{637}{1022}{card\_powerfulPart\_gt\_le, summable\_powerful\_tau\_sWeight}\\\leandecl{TruncatedMangoldtHolder/ArithTools.lean}{1216}{1315}{sum\_tauK\_le}, \leandecl{TruncatedMangoldtHolder/ArithTools.lean}{1574}{1584}{log\_two\_mul\_le\_four\_prod\_inv\_one\_sub\_prime}\end{tabular} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%% ============================================================================
+\begin{thebibliography}{9}
+
+\bibitem{BombieriFriedlanderIwaniec1986}
+E.~Bombieri, J.~B.~Friedlander, and H.~Iwaniec,
+\emph{Primes in arithmetic progressions to large moduli},
+Acta Math.\ \textbf{156} (1986), no.~3--4, 203--251.
+\href{https://doi.org/10.1007/BF02399204}{doi:10.1007/BF02399204}.
+
+\bibitem{FriedlanderIwaniec2010}
+J.~Friedlander and H.~Iwaniec,
+\emph{Opera de Cribro},
+Amer.\ Math.\ Soc.\ Colloq.\ Publ., vol.~57,
+American Mathematical Society, Providence, RI, 2010.
+\href{https://doi.org/10.1090/coll/057}{doi:10.1090/coll/057}.
+
+\bibitem{GoldstonPintzYildirim2009}
+D.~A.~Goldston, J.~Pintz, and C.~Y.~Y\i ld\i r\i m,
+\emph{Primes in tuples.~I},
+Ann.\ of Math.~(2) \textbf{170} (2009), no.~2, 819--862.
+\href{https://doi.org/10.4007/annals.2009.170.819}{doi:10.4007/annals.2009.170.819}.
+
+\bibitem{HeathBrown1986}
+D.~R.~Heath-Brown,
+\emph{The divisor function $d_3(n)$ in arithmetic progressions},
+Acta Arith.\ \textbf{47} (1986), no.~1, 29--56.
+\href{https://doi.org/10.4064/aa-47-1-29-56}{doi:10.4064/aa-47-1-29-56}.
+
+\bibitem{Maynard2015}
+J.~Maynard,
+\emph{Small gaps between primes},
+Ann.\ of Math.~(2) \textbf{181} (2015), no.~1, 383--413.
+\href{https://doi.org/10.4007/annals.2015.181.1.7}{doi:10.4007/annals.2015.181.1.7}.
+
+\bibitem{Selberg1947}
+A.~Selberg,
+\emph{On an elementary method in the theory of primes},
+Norske Vid.\ Selsk.\ Forh.\ Trondhjem \textbf{19} (1946), no.~18, 64--67 (1947).
+
+\end{thebibliography}
+
+\end{document}

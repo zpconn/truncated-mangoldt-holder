@@ -1,0 +1,153 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "TruncatedMangoldtHolder"
+  description: >-
+    A self-contained Lean 4 formalization of sharp O_h(X) absolute shifted
+    correlation bounds, uniform quantitative Holder continuity in the cutoff
+    exponent for every 0 < rho < gamma_0 = 3/2 - sqrt(2), quantitative
+    X^epsilon-rough and squarefree localization with explicit decay
+    (epsilon / delta)^(gamma_0 / 2) for both truncated von Mangoldt functions
+    lambda_t and piecewise-affine divisor shells B_{a,b,t}, and automatic
+    threshold bridging from either side (including mixed-rectangle 2*rho
+    diagonal cross-reduction) uniformly on compact intervals [c_1, c_2] inside
+    (1/2, 1).
+  authors: ["Zach Conn"]
+  responsible_maintainers: ["Zach Conn"]
+  license: "Apache-2.0"
+
+repository:
+  role: "substantive-development"
+
+sources:
+  - title: "Quantitative Holder regularity and rough localization for shifted correlations of truncated von Mangoldt functions"
+    authors: ["Zach Conn"]
+    id: "https://github.com/zpconn/truncated-mangoldt-holder/blob/main/paper/main.tex"
+    type: "original-proof"
+    location: "Theorems 1.1–1.3, Sections 2–5"
+    relationship: "formalizes"
+    author_endorsement: "participated"
+    note: >-
+      Original manuscript accompanying this repository (paper/main.tex). Zach
+      Conn directed the research program and selected these results for
+      standalone formalization; AI research and coding systems developed the
+      proof strategy, Lean 4 formalization, and manuscript text under the
+      investigator's direction.
+  - title: "On an elementary method in the theory of primes"
+    authors: ["A. Selberg"]
+    id: "https://zbmath.org/?q=an:0029.11002"
+    type: "article"
+    location: "Norske Vid. Selsk. Forh. Trondhjem 19 (1946), no. 18, 64–67 (1947)"
+    relationship: "background"
+    note: >-
+      Classical Selberg upper-bound sieve; proved from scratch in
+      TruncatedMangoldtHolder/SelbergSieve.lean for both one-form and two-form
+      rough-number counts.
+  - title: "Opera de Cribro"
+    authors: ["J. Friedlander", "H. Iwaniec"]
+    id: "https://doi.org/10.1090/coll/057"
+    type: "book"
+    location: "AMS Colloquium Publications, vol. 57, 2010"
+    relationship: "background"
+    note: >-
+      Standard reference for sieve methods, truncated von Mangoldt weights, and
+      bilinear sieve inequalities.
+  - title: "Primes in tuples. I"
+    authors: ["D. A. Goldston", "J. Pintz", "C. Y. Yildirim"]
+    id: "https://doi.org/10.4007/annals.2009.170.819"
+    type: "article"
+    location: "Ann. of Math. (2) 170 (2009), no. 2, 819–862"
+    relationship: "background"
+    note: >-
+      Motivating context for truncated von Mangoldt correlations and divisor
+      shells.
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+    note: "Pinned at revision 56a005855ea17e0b0958f73ec801ae140b0a1679 in lake-manifest.json."
+  - id: "https://github.com/AlexKontorovich/PrimeNumberTheoremAnd"
+    relationship: "builds-on"
+    note: "Pinned at revision a4fb6989b07e9c76b511807ae93e33e25b820e9b in lake-manifest.json; used solely for the classical strong Prime Number Theorem error term StrongPNT."
+
+classification:
+  arxiv: ["math.NT"]
+  msc2020: ["11N36", "11N37", "11N05", "42A38", "68V20"]
+
+status:
+  scope: >-
+    Complete unconditional formalization of Theorems 1.1, 1.2, and 1.3
+    (together with every supporting lemma and proposition in Sections 2–5). All
+    nine modules in TruncatedMangoldtHolder, Solution.Basic, and VerifyAxioms
+    compile with zero sorries and strictly Lean's three standard axioms.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Quot.sound", "Classical.choice"]
+  main_results:
+    - declaration: "TruncatedMangoldtHolder.Challenge.abs_correlation_and_holder_continuity"
+      file: "Solution/Basic.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "Comparator/comparator.json"
+    - declaration: "TruncatedMangoldtHolder.Challenge.rough_squarefree_localization"
+      file: "Solution/Basic.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "Comparator/comparator.json"
+    - declaration: "TruncatedMangoldtHolder.Challenge.cutoff_regularity_and_threshold_bridging"
+      file: "Solution/Basic.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "Comparator/comparator.json"
+
+automation:
+  methods:
+    - method: "manual"
+      tool_setup: >-
+        Zach Conn directed the research program, selected these theorems for
+        standalone formalization, and maintains the repository and manuscript.
+    - method: "agent"
+      framework: "Antigravity"
+      tool_setup: >-
+        AI research agents developed the mathematical proof strategy under the
+        investigator's direction; the Antigravity coding agent wrote all nine
+        Lean 4 modules, Challenge/Solution comparator files, LaTeX manuscript,
+        and repository documentation and verified them against the Lean 4
+        kernel.
+  notes: >-
+    Every mathematical theorem in Sections 1–5 of paper/main.tex is formally
+    verified in Lean 4 with zero sorries and strictly standard axioms.
+
+fidelity:
+  divergences: >-
+    The canonical comparator specification Challenge/Basic.lean imports only
+    Mathlib (with no dependency on PrimeNumberTheoremAnd or project-local
+    definitions) and states Theorems 1.1, 1.2, and 1.3 directly over Mathlib
+    primitives. In the shifted correlation sums over n in [1, X], the shifted
+    argument n + h is converted to Nat via Int.toNat; since truncLambda R 0 = 0
+    and n + h > 0 for all n > |h|, this matches the manuscript convention
+    (n + h)_+ verbatim.
+
+review:
+  status: "agent-reviewed"
+  notes: >-
+    Full Lean 4 kernel build (TruncatedMangoldtHolder, Challenge, Solution),
+    VerifyAxioms.lean axiom audit across all 38 headline declarations, and
+    cross-check of Challenge/Basic.lean against paper/main.tex completed.
+    Independent human mathematician peer review has not yet been performed.
+
+alignment:
+  statements:
+    - source: "Theorem 1.1 (O_h(X) absolute correlation & quantitative Holder continuity)"
+      lean: "TruncatedMangoldtHolder.Challenge.abs_correlation_and_holder_continuity"
+      module: "Solution.Basic"
+      status: "Proved (all four bounds: O_h(X) absolute correlation, left/right single-shift Holder, and simultaneous double-shift Holder)."
+    - source: "Theorem 1.2 (X^epsilon-rough and squarefree localization for lambda_t and B_{a,b,t})"
+      lean: "TruncatedMangoldtHolder.Challenge.rough_squarefree_localization"
+      module: "Solution.Basic"
+      status: "Proved (for both lambda_t and piecewise-affine divisor shells B_{a,b,t})."
+    - source: "Theorem 1.3 (Cutoff regularity, threshold bridging from either side, and 2*rho mixed-rectangle reduction)"
+      lean: "TruncatedMangoldtHolder.Challenge.cutoff_regularity_and_threshold_bridging"
+      module: "Solution.Basic"
+      status: "Proved (diagonal Holder regularity, quantitative sup-norm bridging, arbitrary sequence bridging t_X -> t_0, and mixed-rectangle 2*rho cross-reduction)."

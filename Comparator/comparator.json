@@ -1,0 +1,14 @@
+{
+  "challenge_module": "Challenge.Basic",
+  "solution_module": "Solution.Basic",
+  "theorem_names": [
+    "TruncatedMangoldtHolder.Challenge.abs_correlation_and_holder_continuity",
+    "TruncatedMangoldtHolder.Challenge.rough_squarefree_localization",
+    "TruncatedMangoldtHolder.Challenge.cutoff_regularity_and_threshold_bridging"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

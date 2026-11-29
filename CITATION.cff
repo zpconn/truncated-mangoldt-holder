@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+message: "If you use this paper or its Lean 4 formalization, please cite this work."
+title: "Quantitative Hölder regularity and rough localization for shifted correlations of truncated von Mangoldt functions"
+type: software
+authors:
+  - family-names: "Conn"
+    given-names: "Zach"
+    email: "zpconn@gmail.com"
+abstract: >-
+  Lean 4 formalization and accompanying manuscript proving sharp O_h(X)
+  absolute shifted correlation bounds, uniform quantitative Hölder continuity
+  in the cutoff exponent for every 0 < rho < 3/2 - sqrt(2) (both single-shift
+  and simultaneous double-shift), quantitative X^epsilon-rough and squarefree
+  localization with explicit decay (epsilon/delta)^((3/2 - sqrt(2))/2) for
+  truncated von Mangoldt functions and piecewise-affine divisor shells, and
+  automatic threshold bridging from either side (including mixed-rectangle
+  2*rho diagonal cross-reduction) on compact subintervals of (1/2, 1).
+keywords:
+  - "truncated von Mangoldt function"
+  - "shifted correlations"
+  - "Hölder continuity"
+  - "rough localization"
+  - "divisor shells"
+  - "Selberg sieve"
+  - "Plancherel identity"
+  - "threshold bridging"
+  - "Lean 4"
+  - "formalized mathematics"
+repository-code: "https://github.com/zpconn/truncated-mangoldt-holder"
+url: "https://github.com/zpconn/truncated-mangoldt-holder"
+license: "Apache-2.0"
+version: "1.0.0"
+date-released: "2026-11-28"

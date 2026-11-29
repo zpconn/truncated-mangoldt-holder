@@ -1,0 +1,23 @@
+# Lean 4 / Lake
+.lake/
+*.olean
+*.ilean
+*.c
+*.o
+
+# LaTeX
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.toc
+paper/*.bbl
+paper/*.blg
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
+paper/arxiv-submission.tar.gz
+
+# Python / OS
+__pycache__/
+*.pyc
+.DS_Store
